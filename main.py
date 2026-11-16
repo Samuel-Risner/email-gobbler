@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template
 
+from src.constants.loggerinos import SETUP_LOGGER
 from src.constants.my_paths import TEMPLATES_DIR, STATIC_DIR
 
 app = Flask(
