@@ -3,8 +3,10 @@
 # from src.constants.loggerinos import SETUP_LOGGER
 # from src.constants.my_paths import TEMPLATES_DIR, STATIC_DIR
 
+from handlers.auth_handler import AuthHandler
 from handlers.user_handler import UserHandler
 
+auth_handler = AuthHandler()
 user_handler = UserHandler()
 
 # app = Flask(
