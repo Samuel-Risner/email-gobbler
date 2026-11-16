@@ -3,7 +3,7 @@
 # from src.constants.loggerinos import SETUP_LOGGER
 # from src.constants.my_paths import TEMPLATES_DIR, STATIC_DIR
 
-from data_handler.user_handler import UserHandler
+from handlers.user_handler import UserHandler
 
 user_handler = UserHandler()
 
