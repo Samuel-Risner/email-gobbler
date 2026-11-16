@@ -17,6 +17,8 @@ class T_user_data(TypedDict):
 
 type T_user_data_list = list[T_user_data]
 
+# TODO: add protection for hashing
+
 class UserHandler:
 
     def __init__(self) -> None:
