@@ -4,30 +4,34 @@ from typing import TypedDict
 
 import bcrypt
 
-from constants.my_paths import USERS_FILE
+from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USERS_LOGGER
 from helpers.b64 import b64_to_str, str_to_base64
 
 class T_user_data(TypedDict):
     name_b64: str
     pswd_hash: str
+    id: int
     admin: bool
 
 type T_user_data_list = list[T_user_data]
 
 class User:
 
-    def __init__(self, name_utf8: str, pswd_hash: str, admin: bool) -> None:
+    def __init__(self, name_utf8: str, pswd_hash: str, id: int, admin: bool) -> None:
         self.name_utf8 = name_utf8
         self.pswd_hash = pswd_hash
+        self.id = id
         self.admin = admin
 
 class UserHandler:
 
     def __init__(self) -> None:
         self.users: list[User] = []
+        self.user_id_counter = 0
 
         self.__load_user_data()
+        self.__load_user_id_counter()
 
     def __find_user(self, name_utf8: str) -> User | None:
         for user in self.users:
@@ -89,6 +93,7 @@ class UserHandler:
         self.users.append(User(
             name_utf8,
             hash.decode("utf-8"),
+            self.__increment_and_save_user_id_counter(),
             admin,
         ))
 
@@ -105,19 +110,21 @@ class UserHandler:
             USERS_LOGGER.debug("Users file does not exist yet, creating it...")
 
             with open(USERS_FILE, "w") as d:
-                d.write("[]")
+                d.write(json.dumps(self.users))
 
             USERS_LOGGER.debug("Created users file! (Finished loading user data)")
+
             return
 
         with open(USERS_FILE, "r") as d:
             res: T_user_data_list = json.load(d)
 
-        for u in res:
+        for user in res:
             self.users.append(User(
-                b64_to_str(u["name_b64"]),
-                u["pswd_hash"],
-                u["admin"],
+                b64_to_str(user["name_b64"]),
+                user["pswd_hash"],
+                user["id"],
+                user["admin"],
             ))
 
         USERS_LOGGER.debug("Finished loading user data from file!")
@@ -127,14 +134,48 @@ class UserHandler:
 
         res: T_user_data_list = []
 
-        for u in self.users:
+        for user in self.users:
             res.append({
-                "name_b64": str_to_base64(u.name_utf8),
-                "pswd_hash": u.pswd_hash,
-                "admin": u.admin,
+                "name_b64": str_to_base64(user.name_utf8),
+                "pswd_hash": user.pswd_hash,
+                "id": user.id,
+                "admin": user.admin,
             })
 
         with open(USERS_FILE, "w") as d:
             json.dump(res, d)
 
         USERS_LOGGER.debug("Finished saving user data to file!")
+
+    def __load_user_id_counter(self) -> None:
+        USERS_LOGGER.debug("Loading user id counter...")
+
+        if not Path(USER_ID_COUNTER_FILE).exists():
+            USERS_LOGGER.debug("User id counter file does not exist yet, creating it...")
+
+            with open(USER_ID_COUNTER_FILE, "w") as d:
+                d.write(json.dumps(self.user_id_counter))
+
+            USERS_LOGGER.debug("Created user id counter file! (Finished loading user id counter)")
+            
+            return
+
+        with open(USER_ID_COUNTER_FILE, "r") as d:
+            res: int = json.load(d)
+
+        self.user_id_counter = res
+
+        USERS_LOGGER.debug("Successfully loaded user id counter!")
+
+    def __increment_and_save_user_id_counter(self) -> int:
+        USERS_LOGGER.debug("Incrementing and saving user id counter...")
+
+        id = self.user_id_counter
+        self.user_id_counter += 1
+
+        with open(USER_ID_COUNTER_FILE, "w") as d:
+            d.write(json.dumps(self.user_id_counter))
+
+        USERS_LOGGER.debug("Finished incrementing and saving user id counter!")
+
+        return id
