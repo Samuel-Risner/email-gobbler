@@ -4,8 +4,8 @@ from typing import TypedDict
 
 import bcrypt
 
-from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
-from constants.loggerinos import USERS_LOGGER
+from constants.my_paths import USER_ID_COUNTER_FILE, USER_HANDLER_FILE
+from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
 
@@ -37,31 +37,31 @@ class UserHandler:
         return self.__find_user(name_utf8) is not None
 
     def pswd_matches(self, name_utf8: str, pswd: str) -> bool:
-        USERS_LOGGER.debug("Checking if password matches...")
+        USER_HANDLER_LOGGER.debug("Checking if password matches...")
 
         user = self.__find_user(name_utf8)
 
         if user is None:
-            USERS_LOGGER.debug("Cold not find user (will not check if passwords match)")
+            USER_HANDLER_LOGGER.debug("Cold not find user (will not check if passwords match)")
             return False
 
         res = bcrypt.checkpw(pswd.encode(), user.pswd_hash.encode())
 
-        USERS_LOGGER.debug(f"Finished checking if passwords match! (Result: {res})")
+        USER_HANDLER_LOGGER.debug(f"Finished checking if passwords match! (Result: {res})")
 
         return res
 
     def change_pswd(self, name_utf8: str, old_pswd: str, new_pswd: str) -> bool:
-        USERS_LOGGER.debug("Starting to change password...")
+        USER_HANDLER_LOGGER.debug("Starting to change password...")
 
         user = self.__find_user(name_utf8)
 
         if user is None:
-            USERS_LOGGER.debug("Cold not find user (will not change password)")
+            USER_HANDLER_LOGGER.debug("Cold not find user (will not change password)")
             return False
 
         if not bcrypt.checkpw(new_pswd.encode(), user.pswd_hash.encode()):
-            USERS_LOGGER.debug("Passwords do not match (will not change password)")
+            USER_HANDLER_LOGGER.debug("Passwords do not match (will not change password)")
             return False
 
         hash = bcrypt.hashpw(new_pswd.encode("utf-8"), bcrypt.gensalt())
@@ -70,15 +70,15 @@ class UserHandler:
 
         self.__save_user_data()
 
-        USERS_LOGGER.debug("Successfully changed password!")
+        USER_HANDLER_LOGGER.debug("Successfully changed password!")
 
         return True
         
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
-        USERS_LOGGER.debug("Creating new user...")
+        USER_HANDLER_LOGGER.debug("Creating new user...")
 
         if self.__user_exists(name_utf8):
-            USERS_LOGGER.debug("Could not create user, name already exists")
+            USER_HANDLER_LOGGER.debug("Could not create user, name already exists")
             return False
 
         hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
@@ -92,24 +92,24 @@ class UserHandler:
 
         self.__save_user_data()
 
-        USERS_LOGGER.debug("Successfully created new user!")
+        USER_HANDLER_LOGGER.debug("Successfully created new user!")
 
         return True
 
     def __load_user_data(self) -> None:
-        USERS_LOGGER.debug("Loading user data from file...")
+        USER_HANDLER_LOGGER.debug("Loading user data from file...")
 
-        if not Path(USERS_FILE).exists():
-            USERS_LOGGER.debug("Users file does not exist yet, creating it...")
+        if not Path(USER_HANDLER_FILE).exists():
+            USER_HANDLER_LOGGER.debug("Users file does not exist yet, creating it...")
 
-            with open(USERS_FILE, "w") as d:
+            with open(USER_HANDLER_FILE, "w") as d:
                 d.write(json.dumps(self.users))
 
-            USERS_LOGGER.debug("Created users file! (Finished loading user data)")
+            USER_HANDLER_LOGGER.debug("Created users file! (Finished loading user data)")
 
             return
 
-        with open(USERS_FILE, "r") as d:
+        with open(USER_HANDLER_FILE, "r") as d:
             res: T_user_data_list = json.load(d)
 
         for user in res:
@@ -120,10 +120,10 @@ class UserHandler:
                 user["admin"],
             ))
 
-        USERS_LOGGER.debug("Finished loading user data from file!")
+        USER_HANDLER_LOGGER.debug("Finished loading user data from file!")
 
     def __save_user_data(self) -> None:
-        USERS_LOGGER.debug("Saving user data to file...")
+        USER_HANDLER_LOGGER.debug("Saving user data to file...")
 
         res: T_user_data_list = []
 
@@ -135,21 +135,21 @@ class UserHandler:
                 "admin": user.admin,
             })
 
-        with open(USERS_FILE, "w") as d:
+        with open(USER_HANDLER_FILE, "w") as d:
             json.dump(res, d)
 
-        USERS_LOGGER.debug("Finished saving user data to file!")
+        USER_HANDLER_LOGGER.debug("Finished saving user data to file!")
 
     def __load_user_id_counter(self) -> None:
-        USERS_LOGGER.debug("Loading user id counter...")
+        USER_HANDLER_LOGGER.debug("Loading user id counter...")
 
         if not Path(USER_ID_COUNTER_FILE).exists():
-            USERS_LOGGER.debug("User id counter file does not exist yet, creating it...")
+            USER_HANDLER_LOGGER.debug("User id counter file does not exist yet, creating it...")
 
             with open(USER_ID_COUNTER_FILE, "w") as d:
                 d.write(json.dumps(self.user_id_counter))
 
-            USERS_LOGGER.debug("Created user id counter file! (Finished loading user id counter)")
+            USER_HANDLER_LOGGER.debug("Created user id counter file! (Finished loading user id counter)")
             
             return
 
@@ -158,10 +158,10 @@ class UserHandler:
 
         self.user_id_counter = res
 
-        USERS_LOGGER.debug("Successfully loaded user id counter!")
+        USER_HANDLER_LOGGER.debug("Successfully loaded user id counter!")
 
     def __increment_and_save_user_id_counter(self) -> int:
-        USERS_LOGGER.debug("Incrementing and saving user id counter...")
+        USER_HANDLER_LOGGER.debug("Incrementing and saving user id counter...")
 
         id = self.user_id_counter
         self.user_id_counter += 1
@@ -169,6 +169,6 @@ class UserHandler:
         with open(USER_ID_COUNTER_FILE, "w") as d:
             d.write(json.dumps(self.user_id_counter))
 
-        USERS_LOGGER.debug("Finished incrementing and saving user id counter!")
+        USER_HANDLER_LOGGER.debug("Finished incrementing and saving user id counter!")
 
         return id

@@ -11,5 +11,5 @@ SETUP_LOG_FILE = os.path.join(LOG_DIR, "setup.log")
 USERS_LOG_FILE = os.path.join(LOG_DIR, "users.log")
 
 DATA_DIR = os.path.join(APP_DIR, "data")
-USERS_FILE = os.path.join(DATA_DIR, "users.json")
+USER_HANDLER_FILE = os.path.join(DATA_DIR, "user_handler.json")
 USER_ID_COUNTER_FILE = os.path.join(DATA_DIR, "user_id_counter.json")
