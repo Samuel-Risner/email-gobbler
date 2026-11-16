@@ -1,6 +1,6 @@
 import logging
 
-from constants.my_paths import SETUP_LOG_FILE, USERS_LOG_FILE
+from constants.my_paths import SETUP_LOG_FILE, USER_HANDLER_LOG_FILE, USERS_LOG_FILE
 
 log_format = logging.Formatter(
     fmt="{asctime} - {name} - {levelname} - {message}",
@@ -24,4 +24,5 @@ def get_logger(name: str, file: str) -> logging.Logger:
     return logger
 
 SETUP_LOGGER = get_logger("Setup", SETUP_LOG_FILE)
-USER_HANDLER_LOGGER = get_logger("User Handler", USERS_LOG_FILE)
+USER_HANDLER_LOGGER = get_logger("User Handler", USER_HANDLER_LOG_FILE)
+USER_LOGGER = get_logger("User", USERS_LOG_FILE)

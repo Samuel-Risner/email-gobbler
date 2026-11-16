@@ -4,7 +4,7 @@ from typing import TypedDict
 
 import bcrypt
 
-from constants.my_paths import USER_ID_COUNTER_FILE, USER_HANDLER_FILE
+from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
@@ -99,17 +99,17 @@ class UserHandler:
     def __load_user_data(self) -> None:
         USER_HANDLER_LOGGER.debug("Loading user data from file...")
 
-        if not Path(USER_HANDLER_FILE).exists():
+        if not Path(USERS_FILE).exists():
             USER_HANDLER_LOGGER.debug("Users file does not exist yet, creating it...")
 
-            with open(USER_HANDLER_FILE, "w") as d:
+            with open(USERS_FILE, "w") as d:
                 d.write(json.dumps(self.users))
 
             USER_HANDLER_LOGGER.debug("Created users file! (Finished loading user data)")
 
             return
 
-        with open(USER_HANDLER_FILE, "r") as d:
+        with open(USERS_FILE, "r") as d:
             res: T_user_data_list = json.load(d)
 
         for user in res:
@@ -135,7 +135,7 @@ class UserHandler:
                 "admin": user.admin,
             })
 
-        with open(USER_HANDLER_FILE, "w") as d:
+        with open(USERS_FILE, "w") as d:
             json.dump(res, d)
 
         USER_HANDLER_LOGGER.debug("Finished saving user data to file!")
