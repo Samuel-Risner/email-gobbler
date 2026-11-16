@@ -6,8 +6,8 @@
 from handlers.auth_handler import AuthHandler
 from handlers.user_handler import UserHandler
 
-auth_handler = AuthHandler()
 user_handler = UserHandler()
+auth_handler = AuthHandler(user_handler.users)
 
 # app = Flask(
 #     __name__,

@@ -28,7 +28,7 @@ class UserHandler:
         self.__load_user_data()
         self.__load_user_id_counter()
 
-    def __find_user(self, name_utf8: str) -> User | None:
+    def find_user(self, name_utf8: str) -> User | None:
         for user in self.users:
             if user.name_utf8 == name_utf8:
                 return user
@@ -36,46 +36,23 @@ class UserHandler:
         return None
 
     def __user_exists(self, name_utf8: str) -> bool:
-        return self.__find_user(name_utf8) is not None
+        return self.find_user(name_utf8) is not None
 
-    def pswd_matches(self, name_utf8: str, pswd: str) -> bool:
-        USER_HANDLER_LOGGER.debug("Checking if password matches...")
+    # def pswd_matches(self, name_utf8: str, pswd: str) -> bool:
+    #     USER_HANDLER_LOGGER.debug("Checking if password matches...")
 
-        user = self.__find_user(name_utf8)
+    #     user = self.find_user(name_utf8)
 
-        if user is None:
-            USER_HANDLER_LOGGER.debug("Cold not find user (will not check if passwords match)")
-            return False
+    #     if user is None:
+    #         USER_HANDLER_LOGGER.debug("Cold not find user (will not check if passwords match)")
+    #         return False
 
-        res = bcrypt.checkpw(pswd.encode(), user.pswd_hash.encode())
+    #     res = bcrypt.checkpw(pswd.encode(), user.pswd_hash.encode())
 
-        USER_HANDLER_LOGGER.debug(f"Finished checking if passwords match! (Result: {res})")
+    #     USER_HANDLER_LOGGER.debug(f"Finished checking if passwords match! (Result: {res})")
 
-        return res
+    #     return res
 
-    def change_pswd(self, name_utf8: str, old_pswd: str, new_pswd: str) -> bool:
-        USER_HANDLER_LOGGER.debug("Starting to change password...")
-
-        user = self.__find_user(name_utf8)
-
-        if user is None:
-            USER_HANDLER_LOGGER.debug("Cold not find user (will not change password)")
-            return False
-
-        if not bcrypt.checkpw(new_pswd.encode(), user.pswd_hash.encode()):
-            USER_HANDLER_LOGGER.debug("Passwords do not match (will not change password)")
-            return False
-
-        hash = bcrypt.hashpw(new_pswd.encode("utf-8"), bcrypt.gensalt())
-
-        user.pswd_hash = hash.decode("utf8")
-
-        self.__save_user_data()
-
-        USER_HANDLER_LOGGER.debug("Successfully changed password!")
-
-        return True
-        
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
         USER_HANDLER_LOGGER.debug("Creating new user...")
 

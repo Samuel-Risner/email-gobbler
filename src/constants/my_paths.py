@@ -16,3 +16,4 @@ USERS_FILE = os.path.join(DATA_DIR, "users.json")
 USER_ID_COUNTER_FILE = os.path.join(DATA_DIR, "user_id_counter.json")
 
 USER_DATA_DIR = os.path.join(DATA_DIR, "user_data")
+USER_AUTH_TOKEN_FILENAME = "auth_tokens.json"

@@ -1,8 +1,15 @@
+import json
 import os
 from pathlib import Path
+from typing import TypedDict
 
 from constants.loggerinos import USER_LOGGER
-from constants.my_paths import USER_DATA_DIR
+from constants.my_paths import USER_AUTH_TOKEN_FILENAME, USER_DATA_DIR
+from handlers.auth_token import AuthToken
+
+class T_auth_token(TypedDict):
+    token: str
+    timestamp: int
 
 class User:
 
@@ -13,6 +20,7 @@ class User:
         self.admin = admin
 
         self.DATA_FOLDER = os.path.join(USER_DATA_DIR, str(self.id))
+        self.AUTH_TOKEN_FILE = os.path.join(self.DATA_FOLDER, USER_AUTH_TOKEN_FILENAME)
 
         self.__create_data_folder()
 
@@ -29,3 +37,47 @@ class User:
             return
 
         USER_LOGGER.debug("Folder already exists! (everything is already OK)")
+
+    def load_auth_tokens(self) -> list[AuthToken]:
+        USER_LOGGER.debug(f"Loading auth tokens for user {self.id}...")
+
+        if not Path(self.AUTH_TOKEN_FILE).exists():
+            USER_LOGGER.debug("Auth token file does not exist, creating it...")
+
+            with open(self.AUTH_TOKEN_FILE, "w") as d:
+                json.dump([], d)
+
+            USER_LOGGER.debug("Created auth token file! (Finished loading auth tokens)")
+
+            return []
+
+        with open(self.AUTH_TOKEN_FILE, "r") as d:
+            data: list[T_auth_token] = json.load(d)
+
+        res: list[AuthToken] = []
+
+        for t in data:
+            res.append(AuthToken(
+                t["token"],
+                t["timestamp"]
+            ))
+
+        USER_LOGGER.debug("Finished loading auth tokens!")
+
+        return res
+
+    def save_auth_tokens(self, auth_tokens: list[AuthToken]) -> None:
+        USER_LOGGER.debug(f"Saving auth tokens for user {self.id}")
+
+        data: list[T_auth_token] = []
+
+        for t in auth_tokens:
+            data.append({
+                "token": t.token,
+                "timestamp": t.timestamp
+            })
+
+        with open(self.AUTH_TOKEN_FILE, "w") as d:
+            json.dump(data, d)
+
+        USER_LOGGER.debug("Finished saving auth tokens!")
