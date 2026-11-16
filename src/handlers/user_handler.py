@@ -6,6 +6,7 @@ import bcrypt
 
 from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USERS_LOGGER
+from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
 
 class T_user_data(TypedDict):
@@ -15,14 +16,6 @@ class T_user_data(TypedDict):
     admin: bool
 
 type T_user_data_list = list[T_user_data]
-
-class User:
-
-    def __init__(self, name_utf8: str, pswd_hash: str, id: int, admin: bool) -> None:
-        self.name_utf8 = name_utf8
-        self.pswd_hash = pswd_hash
-        self.id = id
-        self.admin = admin
 
 class UserHandler:
 
