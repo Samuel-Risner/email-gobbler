@@ -11,7 +11,7 @@ JS_IN = os.path.join(MAIN_DIR, "static")
 to_append = ";"
 info: str = ""
 
-def add_js(cur_dir: str):
+def add_js(cur_dir: str) -> None:
     added_foldername = False
 
     for file in Path(cur_dir).iterdir():
