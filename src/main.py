@@ -1,4 +1,4 @@
-from flask import Flask, Response, render_template, request, redirect
+from flask import Flask, Response, render_template, request, redirect, url_for
 
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME
 from constants.my_paths import STATIC_DIR, TEMPLATES_DIR
@@ -24,10 +24,10 @@ def add_csp_headers(response: Response):
 
 @app.route("/")
 def index():
-    # user = auth_handler.is_authenticated_cookie(request.cookies)
+    user = auth_handler.is_authenticated_cookie(request.cookies)
 
-    # if user is None:
-    #     return redirect("/login", 302)
+    if user is None and request.args.get("login") is None:
+        return redirect(url_for("index", login="required"), 302)
 
     return render_template("index.html")
 
