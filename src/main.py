@@ -20,6 +20,7 @@ CSP = load_csp()
 @app.after_request
 def add_csp_headers(response: Response):
     response.headers["Content-Security-Policy"] = CSP
+    return response
 
 @app.route("/")
 def index():
