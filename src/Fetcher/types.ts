@@ -1,0 +1,1 @@
+export type T_FetchStates = "Not fetched yet" | "Fetching..." | "Fetched successfully!" | "Network error :(" | "Invalid request :(" | "Invalid response :(";
