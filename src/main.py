@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, Response, render_template, request, redirect
 
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME
 from constants.my_paths import STATIC_DIR, TEMPLATES_DIR
 from handlers.user_handler import UserHandler
 from handlers.auth_handler import AUTH_USER_COOKIE_NAME, AuthHandler
+from helpers.load_csp import load_csp
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
@@ -13,6 +14,12 @@ app = Flask(
     template_folder=TEMPLATES_DIR,
     static_folder=STATIC_DIR
 )
+
+CSP = load_csp()
+
+@app.after_request
+def add_csp_headers(response: Response):
+    response.headers["Content-Security-Policy"] = CSP
 
 @app.route("/")
 def index():
