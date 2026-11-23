@@ -17,8 +17,6 @@ class T_user_data(TypedDict):
 
 type T_user_data_list = list[T_user_data]
 
-# TODO: add protection for hashing
-
 class UserHandler:
 
     def __init__(self) -> None:
@@ -27,6 +25,9 @@ class UserHandler:
 
         self.__load_user_data()
         self.__load_user_id_counter()
+
+        if len(self.users) == 0:
+            self.add_user("admin", "pswd", True)
 
     def find_user(self, name_utf8: str) -> User | None:
         for user in self.users:
@@ -37,21 +38,6 @@ class UserHandler:
 
     def __user_exists(self, name_utf8: str) -> bool:
         return self.find_user(name_utf8) is not None
-
-    # def pswd_matches(self, name_utf8: str, pswd: str) -> bool:
-    #     USER_HANDLER_LOGGER.debug("Checking if password matches...")
-
-    #     user = self.find_user(name_utf8)
-
-    #     if user is None:
-    #         USER_HANDLER_LOGGER.debug("Cold not find user (will not check if passwords match)")
-    #         return False
-
-    #     res = bcrypt.checkpw(pswd.encode(), user.pswd_hash.encode())
-
-    #     USER_HANDLER_LOGGER.debug(f"Finished checking if passwords match! (Result: {res})")
-
-    #     return res
 
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
         USER_HANDLER_LOGGER.debug("Creating new user...")

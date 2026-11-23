@@ -1,18 +1,29 @@
+from typing import TypedDict
 import time, uuid
 
 import bcrypt
 
+from constants.cookies import AUTH_TOKEN_COOKIE_NAME, AUTH_USER_COOKIE_NAME
 from handlers.user import AuthToken, User
-from main import UserHandler
 
+from handlers.user_handler import UserHandler
+
+class T_user_data(TypedDict):
+    user: User
+    tokens: list[AuthToken]
+
+# TODO: add protection for hashing
 
 class AuthHandler:
 
     def __init__(self, users: list[User]) -> None:
-        self.user_map: dict[str, list[AuthToken]] = dict()
+        self.user_map: dict[str, T_user_data] = dict()
 
         for user in users:
-            self.user_map[user.name_utf8] = user.load_auth_tokens()
+            self.user_map[user.name_utf8] = {
+                "user": user,
+                "tokens": user.load_auth_tokens()
+            }
 
     def __create_auth_token(self) -> AuthToken:
         token = str(uuid.uuid4())
@@ -20,7 +31,7 @@ class AuthHandler:
 
         return AuthToken(token, timestamp)
 
-    def authenticate_pswd(self, user_handler: UserHandler, name_utf8: str, pswd: str) -> None | str:
+    def authenticate(self, user_handler: UserHandler, name_utf8: str, pswd: str) -> None | str:
         user = user_handler.find_user(name_utf8)
 
         if user is None:
@@ -30,26 +41,39 @@ class AuthHandler:
             return None
 
         auth_token = self.__create_auth_token()
-        all_tokens = self.user_map.get(name_utf8)
+        data = self.user_map.get(name_utf8)
 
-        if all_tokens is None:
-            self.user_map[name_utf8] = [auth_token]
+        if data is None:
+            self.user_map[name_utf8] = {
+                "user": user,
+                "tokens": [auth_token]
+            }
+
             user.save_auth_tokens([auth_token])
 
         else:
-            all_tokens.append(auth_token)
-            user.save_auth_tokens(all_tokens)
+            data["tokens"].append(auth_token)
+            user.save_auth_tokens(data["tokens"])
         
         return auth_token.token
+    
+    def __is_authenticated(self, name_utf8: str, token: str) -> None | User:
+        data = self.user_map.get(name_utf8)
 
-    def is_authenticated(self, name_utf8: str, token: str) -> bool:
-        all_tokens = self.user_map.get(name_utf8)
+        if data is None:
+            return None
 
-        if all_tokens is None:
-            return False
-
-        for t in all_tokens:
+        for t in data["tokens"]:
             if t.token == token:
-                return True
+                return None
             
-        return False
+        return data["user"]
+
+    def is_authenticated_cookie(self, flask_cookie_dict: dict[str, str]) -> None | User:
+        token = flask_cookie_dict.get(AUTH_TOKEN_COOKIE_NAME)
+        username = flask_cookie_dict.get(AUTH_USER_COOKIE_NAME)
+
+        if token is None or username is None:
+            return None
+
+        return self.__is_authenticated(token, username)
