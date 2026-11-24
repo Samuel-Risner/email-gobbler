@@ -1,4 +1,4 @@
-import UserManagement from "./admin_settings/_UserManagement";
+import UserManagement from "./admin_settings/user_management";
 import type { T_SettingsPage } from "./types";
 
 export default function SettingsNavBar(
