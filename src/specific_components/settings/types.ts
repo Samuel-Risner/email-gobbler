@@ -1,0 +1,1 @@
+export type T_SettingsPage = "General" | "Admin_UserManagement";
