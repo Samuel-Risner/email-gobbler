@@ -4,11 +4,11 @@ export default function Large(
 ) {
   return (
     <div>
-      <div>
-        <Img className={imgCSS} />
+      <div className="w-25 aspect-square">
+        <Img className={`w-full h-full ${imgCSS}`} />
       </div>
 
-      <div>{ text }</div>
+      <div className="text-xl font-bold">{ text }</div>
     </div>
   );
 }
