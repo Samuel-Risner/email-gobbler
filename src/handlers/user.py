@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 from typing import TypedDict
 
+import bcrypt
+
 from constants.loggerinos import USER_LOGGER
 from constants.my_paths import USER_AUTH_TOKEN_FILENAME, USER_DATA_DIR
 from handlers.auth_token import AuthToken
@@ -14,7 +16,7 @@ class T_auth_token(TypedDict):
 class User:
 
     def __init__(self, name_utf8: str, pswd_hash: str, id: int, admin: bool) -> None:
-        self.name_utf8 = name_utf8
+        self.name_utf8: str = name_utf8
         self.pswd_hash = pswd_hash
         self.id = id
         self.admin = admin
@@ -81,3 +83,8 @@ class User:
             json.dump(data, d)
 
         USER_LOGGER.debug("Finished saving auth tokens!")
+
+    def edit(self, new_username: str | None, new_password: str | None, make_admin: bool) -> None:
+        if new_username is not None: self.name_utf8 = new_username
+        if new_password is not None: self.pswd_hash = bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        self.admin = make_admin

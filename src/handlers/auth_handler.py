@@ -3,7 +3,7 @@ import time, uuid
 
 import bcrypt
 
-from constants.cookies import AUTH_TOKEN_COOKIE_NAME, AUTH_USER_COOKIE_NAME
+from constants.cookies import AUTH_TOKEN_COOKIE_NAME, AUTH_USERNAME_COOKIE_NAME
 from handlers.user import AuthToken, User
 
 from handlers.user_handler import UserHandler
@@ -11,8 +11,6 @@ from handlers.user_handler import UserHandler
 class T_user_data(TypedDict):
     user: User
     tokens: list[AuthToken]
-
-# TODO: add protection for hashing
 
 class AuthHandler:
 
@@ -32,6 +30,8 @@ class AuthHandler:
         return AuthToken(token, timestamp)
 
     def authenticate(self, user_handler: UserHandler, name_utf8: str, pswd: str) -> None | str:
+        # TODO: add protection for hashing
+
         user = user_handler.find_user(name_utf8)
 
         if user is None:
@@ -65,15 +65,19 @@ class AuthHandler:
 
         for t in data["tokens"]:
             if t.token == token:
-                return None
-            
-        return data["user"]
+                return data["user"]
+        
+        return None
 
     def is_authenticated_cookie(self, flask_cookie_dict: dict[str, str]) -> None | User:
         token = flask_cookie_dict.get(AUTH_TOKEN_COOKIE_NAME)
-        username = flask_cookie_dict.get(AUTH_USER_COOKIE_NAME)
+        username = flask_cookie_dict.get(AUTH_USERNAME_COOKIE_NAME)
 
         if token is None or username is None:
             return None
 
-        return self.__is_authenticated(token, username)
+        return self.__is_authenticated(username, token)
+
+    def logout_all(self, username: str, user: User) -> None:
+        del self.user_map[username]
+        user.save_auth_tokens([])

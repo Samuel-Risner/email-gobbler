@@ -1,6 +1,7 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING, TypedDict
 import json
 from pathlib import Path
-from typing import TypedDict
 
 import bcrypt
 
@@ -8,6 +9,10 @@ from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
+from types_api.admin.edit_user import T_API_EditUser_Res
+
+if TYPE_CHECKING:
+    from handlers.auth_handler import AuthHandler
 
 class T_user_data(TypedDict):
     name_b64: str
@@ -16,6 +21,10 @@ class T_user_data(TypedDict):
     admin: bool
 
 type T_user_data_list = list[T_user_data]
+
+class T_get_users_obj(TypedDict):
+    name: str
+    admin: bool
 
 class UserHandler:
 
@@ -60,6 +69,39 @@ class UserHandler:
         USER_HANDLER_LOGGER.debug("Successfully created new user!")
 
         return True
+
+    def get_users(self) -> list[T_get_users_obj]:
+        res: list[T_get_users_obj] = []
+
+        for user in self.users:
+            res.append({
+                "name": user.name_utf8,
+                "admin": user.admin
+            })
+
+        return res
+
+    def edit_user(self, new_username: str | None, old_username: str | None, new_password: str | None, make_admin: str | None, src_admin: User, auth_handler: AuthHandler) -> T_API_EditUser_Res:
+        make_admin_final: bool = False
+
+        if new_username is None: return { "success": False, "errMsg": "Missing new username" } # TODO: more checks
+        if old_username is None: return { "success": False, "errMsg": "Missing old username" }
+        if new_password == "": new_password = None
+        if make_admin == "on": make_admin_final = True
+        if src_admin.name_utf8 == old_username: make_admin_final = True
+
+        target_user = self.find_user(old_username)
+        if target_user is None: return { "success": False, "errMsg": "User does not exist" }
+
+        if self.__user_exists(new_username): return { "success": False, "errMsg": "Username already exists" }
+
+        target_user.edit(new_username, new_password, make_admin_final)
+
+        self.__save_user_data()
+
+        auth_handler.logout_all(old_username, target_user)
+
+        return { "success": True, "errMsg": None }
 
     def __load_user_data(self) -> None:
         USER_HANDLER_LOGGER.debug("Loading user data from file...")
