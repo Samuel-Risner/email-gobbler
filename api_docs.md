@@ -8,7 +8,11 @@ Web (TypeScript): `src/types_api`
 
 ## General
 
+
+
 ### `/api/login`
+
+
 
 Client:
 
@@ -34,11 +38,15 @@ Server
 >
 > Cookie: `__auth_token` and `__auth_user`
 
+
+
 ## Admin
 
 
 
 ### `/api/admin/create_user`
+
+
 
 Client:
 
@@ -64,11 +72,9 @@ Server
 
 
 
-### `/api/admin/edit_user`
-
-
-
 ### `/api/admin/get_users`
+
+
 
 Client:
 
@@ -82,12 +88,15 @@ Server
 > JSON:
 > ```ts
 > {
->   "success": { "name": string, "admin": boolean }[],
->   "curUser": string // username of the admin sending the request
+>   "users": { "name": string, "admin": boolean }[]
 > }
 > ```
 
+
+
 ### `/api/admin/edit_user`
+
+
 
 Client:
 
@@ -113,7 +122,11 @@ Server
 > }
 > ```
 
+
+
 ### `/api/admin/logout_all`
+
+
 
 Client:
 
