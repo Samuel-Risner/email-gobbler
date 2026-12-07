@@ -5,10 +5,13 @@ from pathlib import Path
 
 import bcrypt
 
+from checks.password import CHECK_password
+from checks.username import CHECK_username
 from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
+from types_api.admin.create_user import T_API_CreateUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 
 if TYPE_CHECKING:
@@ -47,6 +50,33 @@ class UserHandler:
 
     def __user_exists(self, name_utf8: str) -> bool:
         return self.find_user(name_utf8) is not None
+
+    def __add_user(self, name_utf8: str, pswd: str, admin: bool) -> None:
+        hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
+
+        self.users.append(User(
+            name_utf8,
+            hash.decode("utf-8"),
+            self.__increment_and_save_user_id_counter(),
+            admin,
+        ))
+
+        self.__save_user_data()
+
+    def API_add_user(self, is_admin: bool, request_form: dict[str, str]) -> T_API_CreateUser_Res:
+        data = { "username": "", "password": "" }
+
+        username_res = CHECK_username.check_flask_args(request_form, data)
+        password_res = CHECK_password.check_flask_args(request_form, data)
+
+        if username_res is not None: return { "success": False, "errMsg": username_res["error"] or "Error parsing username"}
+        if password_res is not None: return { "success": False, "errMsg": password_res["error"] or "Error parsing password"}
+
+        if self.__user_exists(data["username"]): return { "success": False, "errMsg": "User already exists" }
+
+        self.__add_user(data["username"], data["username"], is_admin)
+
+        return { "success": True, "errMsg": None }
 
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
         USER_HANDLER_LOGGER.debug("Creating new user...")

@@ -56,7 +56,9 @@ def api_create_user():
     if user is None or not user.admin:
         return redirect("/", 403) # 403 -> forbidden
 
-    return render_template("debug/create_user.html")
+    is_admin = request.form.get("isAdmin") == "on"
+
+    return user_handler.API_add_user(is_admin, request.form)
 
 @app.route("/api/admin/get_users", methods=["GET"])
 def api_admin_get_users():
