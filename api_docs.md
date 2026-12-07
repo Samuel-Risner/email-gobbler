@@ -36,28 +36,9 @@ Server
 
 ## Admin
 
+
+
 ### `/api/admin/create_user`
-
-Client:
-
-> Method: `GET` <br>
-> Type: `fetch`
-
-Server
-
-> Type: `JSON`
->
-> JSON:
-> ```ts
-> {
->   "success": { "name": string, "admin": boolean }[],
->   "curUser": string // username of the admin sending the request
-> }
-> ```
-
-### `/api/admin/edit_user`
-
-### `/api/admin/get_users`
 
 Client:
 
@@ -78,6 +59,31 @@ Server
 > } | {
 >   "success": false,
 >   "errMsg": string
+> }
+> ```
+
+
+
+### `/api/admin/edit_user`
+
+
+
+### `/api/admin/get_users`
+
+Client:
+
+> Method: `GET` <br>
+> Type: `fetch`
+
+Server
+
+> Type: `JSON`
+>
+> JSON:
+> ```ts
+> {
+>   "success": { "name": string, "admin": boolean }[],
+>   "curUser": string // username of the admin sending the request
 > }
 > ```
 
