@@ -134,7 +134,12 @@ class UserHandler:
 
         target_user.edit(data["newUsername"], data["newPassword"], make_admin)
         self.__save_user_data()
-        auth_handler.logout_all(data["oldUsername"], target_user)
+        auth_handler.logout_and_add(
+            data["oldUsername"],
+            target_user,
+            data["newUsername"] or data["oldUsername"],
+            target_user
+        )
 
         return { "success": True, "errMsg": None }
 
@@ -150,12 +155,12 @@ class UserHandler:
     
         if user is None: return { "success": False, "errMsg": "User does not exist" }
     
-        l_res = auth_handler.logout_all(user.name_utf8, user)
+        l_res = auth_handler.logout_all(user)
 
         if l_res:
             return { "success": True, "errMsg": None }
         else:
-            return { "success": False, "errMsg": "Logout failed, no active sessions" }
+            return { "success": False, "errMsg": "Logout failed" }
     
     # TODO: remove
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:

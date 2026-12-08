@@ -83,7 +83,7 @@ def api_edit_user():
         res: T_API_EditUser_Res = { "success": False, "errMsg": "Missing admin privileges" }
         return jsonify(res)
 
-    make_admin = request.form.get("isAdmin") == "on"
+    make_admin = request.form.get("makeAdmin") == "on"
 
     return jsonify(user_handler.API_edit_user(make_admin, request.form, user, auth_handler))
 
