@@ -9,6 +9,7 @@ import DeleteImg from "./_DeleteImg";
 import EditUser from "./_EditUser";
 import CreateUser from "./_CreateUser";
 import LogoutAll from "./_LogoutAll";
+import DeleteUser from "./_DeleteUser";
 
 export default function UserManagement(
   { curUser }:
@@ -71,7 +72,13 @@ export default function UserManagement(
           }
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
-            <button key={`${index}-delete`} className="m-auto"><DeleteImg /></button>
+            <button key={`${index}-delete`} className="m-auto" onClick={ () => setCurAction(
+              <DeleteUser
+                close={ () => setCurAction(null) }
+                onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+                username={ data.name }
+              />
+            )}><DeleteImg /></button>
           }
         </>
       ) }
