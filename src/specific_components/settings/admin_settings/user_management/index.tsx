@@ -60,13 +60,15 @@ export default function UserManagement(
 
           <div>{ data.sessionsCount }</div>
 
-          <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurAction(
-            <LogoutAll
-              close={ () => setCurAction(null) }
-              onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
-              username={ data.name }
-            />
-          )}><LogoutImg /></button>
+          { data.sessionsCount === 0? <div key={`${index}-logout`}></div> :
+            <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurAction(
+              <LogoutAll
+                close={ () => setCurAction(null) }
+                onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+                username={ data.name }
+              />
+            )}><LogoutImg /></button>
+          }
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
             <button key={`${index}-delete`} className="m-auto"><DeleteImg /></button>
