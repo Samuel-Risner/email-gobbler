@@ -1,10 +1,15 @@
 from flask import Flask, Response, render_template, request, redirect, url_for, jsonify
 
+from checks.username import CHECK_username
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME
 from constants.my_paths import STATIC_DIR, TEMPLATES_DIR
 from handlers.user_handler import UserHandler
 from handlers.auth_handler import AUTH_USERNAME_COOKIE_NAME, AuthHandler
 from helpers.load_csp import load_csp
+from types_api.admin.create_user import T_API_CreateUser_Res
+from types_api.admin.edit_user import T_API_EditUser_Res
+from types_api.admin.get_users import T_API_GetUsers_Res
+from types_api.admin.logout_all import T_API_LogoutAll_Res
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
@@ -54,38 +59,44 @@ def api_create_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
-        return redirect("/", 403) # 403 -> forbidden
+        res: T_API_CreateUser_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        return jsonify(res)
 
     is_admin = request.form.get("isAdmin") == "on"
 
-    return user_handler.API_add_user(is_admin, request.form)
+    return jsonify(user_handler.API_create_user(is_admin, request.form))
 
 @app.route("/api/admin/get_users", methods=["GET"])
 def api_admin_get_users():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
-        return redirect("/", 403) # 403 -> forbidden
+        res: T_API_GetUsers_Res = { "success": False, "users": [] }
+        return jsonify(res)
 
-    return jsonify({ "users": user_handler.get_users(), "curUser": user.name_utf8 })
+    return jsonify(user_handler.API_get_users())
 
 @app.route("/api/admin/edit_user", methods=["POST"])
 def api_edit_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
-        return redirect("/", 403) # 403 -> forbidden
+        res: T_API_EditUser_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        return jsonify(res)
 
-    print(request.form)
+    make_admin = request.form.get("isAdmin") == "on"
 
-    # res = user_handler.edit_user(
-    #     request.form.get("newUsername"),
-    #     request.form.get("newPassword"),
-    #     request.form.get("make_admin"),
-    #     user
-    # )
+    return jsonify(user_handler.API_edit_user(make_admin, request.form, user, auth_handler))
 
-    return jsonify({})
+@app.route("/api/admin/logout_all", methods=["POST"])
+def api_logout_all():
+    user = auth_handler.is_authenticated_cookie(request.cookies)
+
+    if user is None or not user.admin:
+        res: T_API_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        return jsonify(res)
+
+    return jsonify(user_handler.API_logout_all(request.form, auth_handler))    
 
 if __name__ == "__main__":
     app.run(port=5000, host="127.0.0.1", debug=True)

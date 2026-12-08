@@ -13,3 +13,5 @@ def create_username_check(key: str) -> Checker:
     )
 
 CHECK_username = create_username_check("username")
+CHECK_old_username = create_username_check("oldUsername")
+CHECK_new_username = create_username_check("newUsername")

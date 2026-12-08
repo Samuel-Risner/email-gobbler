@@ -12,3 +12,4 @@ def create_password_check(key: str) -> Checker:
     )
 
 CHECK_password = create_password_check("password")
+CHECK_new_password = create_password_check("newPassword")

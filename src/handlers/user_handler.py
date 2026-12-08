@@ -5,14 +5,16 @@ from pathlib import Path
 
 import bcrypt
 
-from checks.password import CHECK_password
-from checks.username import CHECK_username
+from checks.password import CHECK_new_password, CHECK_password
+from checks.username import CHECK_new_username, CHECK_old_username, CHECK_username
 from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
 from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
 from types_api.admin.create_user import T_API_CreateUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
+from types_api.admin.get_users import T_API_GetUsers_Res
+from types_api.admin.logout_all import T_API_LogoutAll_Res
 
 if TYPE_CHECKING:
     from handlers.auth_handler import AuthHandler
@@ -51,7 +53,7 @@ class UserHandler:
     def __user_exists(self, name_utf8: str) -> bool:
         return self.find_user(name_utf8) is not None
 
-    def __add_user(self, name_utf8: str, pswd: str, admin: bool) -> None:
+    def __create_user(self, name_utf8: str, pswd: str, admin: bool) -> None:
         hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
 
         self.users.append(User(
@@ -63,7 +65,7 @@ class UserHandler:
 
         self.__save_user_data()
 
-    def API_add_user(self, is_admin: bool, request_form: dict[str, str]) -> T_API_CreateUser_Res:
+    def API_create_user(self, is_admin: bool, request_form: dict[str, str]) -> T_API_CreateUser_Res:
         data = { "username": "", "password": "" }
 
         username_res = CHECK_username.check_flask_args(request_form, data)
@@ -74,10 +76,88 @@ class UserHandler:
 
         if self.__user_exists(data["username"]): return { "success": False, "errMsg": "User already exists" }
 
-        self.__add_user(data["username"], data["username"], is_admin)
+        self.__create_user(data["username"], data["username"], is_admin)
 
         return { "success": True, "errMsg": None }
 
+    def API_get_users(self) -> T_API_GetUsers_Res:
+            res: T_API_GetUsers_Res = { "users": [], "success": True }
+    
+            for user in self.users:
+                res["users"].append({
+                    "name": user.name_utf8,
+                    "admin": user.admin
+                })
+    
+            return res
+
+    def API_edit_user(self, make_admin: bool, request_form: dict[str, str], src_admin: User, auth_handler: AuthHandler) -> T_API_EditUser_Res:
+        data: dict[str, str|None] = { "newPassword": None, "newUsername": None, "oldUsername": None }
+
+        # old username (required)
+        if request_form.get("oldUsername") is None:
+            return { "success": False, "errMsg": "Missing old username" }
+        else:
+            res = CHECK_old_username.check_flask_args(request_form, data)
+
+            if res is not None: return { "success": False, "errMsg": res["error"] or "Error parsing old username" }
+            if data["oldUsername"] is None: return { "success": False, "errMsg": "Error parsing old username" }
+
+        # new username (optional)
+        if request_form.get("newUsername") is None or request_form.get("newUsername") == "":
+            pass # username does not need to be changed
+        else:
+            res = CHECK_new_username.check_flask_args(request_form, data)
+
+            if res is not None: return { "success": False, "errMsg": res["error"] or "Error parsing new username" }
+            if data["newUsername"] is None: return { "success": False, "errMsg": "Error parsing new username" }
+
+        # new password (optional)
+        if request_form.get("newPassword") is None or request_form.get("newPassword") == "":
+            pass # password does not need to be changed
+        else:
+            res = CHECK_new_password.check_flask_args(request_form, data)
+
+            if res is not None: return { "success": False, "errMsg": res["error"] or "Error parsing new password" }
+            if data["newPassword"] is None: return { "success": False, "errMsg": "Error parsing new password" }
+
+        target_user = self.find_user(data["oldUsername"])
+        if target_user is None: return { "success": False, "errMsg": "User does not exist" }
+
+        # prevent admin change if user wants to remove their own privileges
+        if data["oldUsername"] == src_admin.name_utf8:
+            make_admin = True
+
+        # check if new username already exists (if required)
+        if data["newUsername"] is not None:
+            if self.__user_exists(data["newUsername"]): return { "success": False, "errMsg": "Username already exists" }
+
+        target_user.edit(data["newUsername"], data["newPassword"], make_admin)
+        self.__save_user_data()
+        auth_handler.logout_all(data["oldUsername"], target_user)
+
+        return { "success": True, "errMsg": None }
+
+    def API_logout_all(self, request_form: dict[str, str], auth_handler: AuthHandler) -> T_API_LogoutAll_Res:
+        data: dict[str, str|None] = { "username": None }
+        c_res = CHECK_username.check_flask_args(request_form, data)
+    
+        if c_res is not None: return { "success": False, "errMsg": c_res["error"] or "Error parsing username" }
+    
+        if data["username"] is None: return { "success": False, "errMsg": "Error parsing username" }
+    
+        user = self.find_user(data["username"])
+    
+        if user is None: return { "success": False, "errMsg": "User does not exist" }
+    
+        l_res = auth_handler.logout_all(user.name_utf8, user)
+
+        if l_res:
+            return { "success": True, "errMsg": None }
+        else:
+            return { "success": False, "errMsg": "Logout failed, no active sessions" }
+    
+    # TODO: remove
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
         USER_HANDLER_LOGGER.debug("Creating new user...")
 
@@ -100,38 +180,7 @@ class UserHandler:
 
         return True
 
-    def get_users(self) -> list[T_get_users_obj]:
-        res: list[T_get_users_obj] = []
-
-        for user in self.users:
-            res.append({
-                "name": user.name_utf8,
-                "admin": user.admin
-            })
-
-        return res
-
-    def edit_user(self, new_username: str | None, old_username: str | None, new_password: str | None, make_admin: str | None, src_admin: User, auth_handler: AuthHandler) -> T_API_EditUser_Res:
-        make_admin_final: bool = False
-
-        if new_username is None: return { "success": False, "errMsg": "Missing new username" } # TODO: more checks
-        if old_username is None: return { "success": False, "errMsg": "Missing old username" }
-        if new_password == "": new_password = None
-        if make_admin == "on": make_admin_final = True
-        if src_admin.name_utf8 == old_username: make_admin_final = True
-
-        target_user = self.find_user(old_username)
-        if target_user is None: return { "success": False, "errMsg": "User does not exist" }
-
-        if self.__user_exists(new_username): return { "success": False, "errMsg": "Username already exists" }
-
-        target_user.edit(new_username, new_password, make_admin_final)
-
-        self.__save_user_data()
-
-        auth_handler.logout_all(old_username, target_user)
-
-        return { "success": True, "errMsg": None }
+    
 
     def __load_user_data(self) -> None:
         USER_HANDLER_LOGGER.debug("Loading user data from file...")
