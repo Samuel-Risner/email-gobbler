@@ -7,8 +7,12 @@ import EditImg from "./_EditImg";
 import LogoutImg from "./_LogoutImg";
 import DeleteImg from "./_DeleteImg";
 import EditUser from "./_EditUser";
+import CreateUser from "./_CreateUser";
 
-export default function UserManagement() {
+export default function UserManagement(
+  { curUser }:
+  { curUser: string }
+) {
   const [getUsersData, setGetUsersData] = useState<T_FetchArg<T_GetUsersResponse>>({ state: "Fetching...", data: null});
   const [curAction, setCurAction] = useState<JSX.Element | null>(null);
 
@@ -20,16 +24,26 @@ export default function UserManagement() {
   );
 
   return (<>
+  {/* Add user */}
+    <div>
+      <button onClick={ () => setCurAction(
+        <CreateUser 
+          close={ () => setCurAction(null) }
+          onSuccess={ () => { setCurAction(null); setGetUsersData({ state: "Fetching...", data: null }); } }
+        />
+      )}>Add User</button>
+    </div>
+
     <div className="grid grid-cols-5 text-center">
-      <div>Username</div>
-      <div>Admin</div>
-      <div>Edit</div>
-      <div>Logout</div>
-      <div>Delete</div>
+      <div className="font-bold border-b-2">Username</div>
+      <div className="font-bold border-b-2">Admin</div>
+      <div className="font-bold border-b-2">Edit</div>
+      <div className="font-bold border-b-2">Logout</div>
+      <div className="font-bold border-b-2">Delete</div>
 
       { getUsersData.data.users.map((data, index) =>
         <>
-          <div key={`${index}-username`}>{ data.name }</div>
+          <div key={`${index}-username`}>{ curUser === data.name? `[${data.name}]` : data.name }</div>
           <div key={`${index}-admin`}>{ data.admin? "Admin" : "" }</div>
 
           <button key={`${index}-edit`} onClick={ () => setCurAction(
@@ -37,13 +51,13 @@ export default function UserManagement() {
               admin={ data.admin }
               close={ () => setCurAction(null) }
               username={ data.name }
-              mayNotModifyAdmin={ false } // TODO
+              mayModifyAdmin={ curUser === data.name } // TODO
             />
           )}><EditImg /></button>
 
           <button key={`${index}-logout`}><LogoutImg /></button>
 
-          { getUsersData.data.curUser === data.name? <div></div> :
+          { curUser === data.name? <div key={`${index}-no-delete`}></div> :
             <button key={`${index}-delete`}><DeleteImg /></button>
           }
         </>

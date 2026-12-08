@@ -2,7 +2,10 @@ import React, { useState } from "react";
 import type { T_SettingsPage } from "./types";
 import SettingsNavBar from "./_SettingsNavBar";
 
-export default function Settings() {
+export default function Settings(
+  { curUser }:
+  { curUser: string }
+) {
   const [settingsPage, setSettingsPage] = useState<[T_SettingsPage, React.JSX.Element]>(["General", <div>TODO</div>]);
 
   return (
@@ -10,6 +13,7 @@ export default function Settings() {
       <SettingsNavBar
         settingsPage={ settingsPage }
         setSettingsPage={ setSettingsPage }
+        curUser={ curUser }
       />
 
       { settingsPage[1] }

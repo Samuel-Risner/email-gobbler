@@ -9,8 +9,8 @@ import Fetcher from "../../../../Fetcher/Fetcher";
 import CONSTANTS from "../../../../constants/constants";
 
 export default function EditUser(
-  { username, admin, close, mayNotModifyAdmin }:
-  { username: string, admin: boolean, close: () => void, mayNotModifyAdmin: boolean }
+  { username, admin, close, mayModifyAdmin }:
+  { username: string, admin: boolean, close: () => void, mayModifyAdmin: boolean }
 ) {
   const [fetchData, setFetchData] = useState<T_FetchArg<T_API_EditUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
@@ -25,6 +25,8 @@ export default function EditUser(
         startFetching={ () => setFetchData({ state: "Fetching...", data: null }) }
         title={ `Edit user <${username}>`}
         formRef={ formRef }
+        errMsg={ fetchData.data === null? null : fetchData.data.errMsg }
+        disableSubmit={ false }
         child={<>
           <label htmlFor="newUsername">New username</label>
           <Input name="newUsername" id="newUsername" defaultValue={ username } />
@@ -32,7 +34,7 @@ export default function EditUser(
           <label htmlFor="newPassword">New password</label>
           <Password name="newPassword" id="newPassword" />
 
-          { mayNotModifyAdmin? <></> :
+          { mayModifyAdmin? <></> :
             <Toggle name="makeAdmin" id="makeAdmin" labelText="Admin" checked={ admin } />
           }
 
