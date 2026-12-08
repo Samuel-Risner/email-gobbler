@@ -5,7 +5,7 @@ interface ToggleProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"
   checked: boolean;
 }
 
-export default function Input(
+export default function Toggle(
   { labelText, checked, ...args }: ToggleProps
 ) {
   const [toggled, setToggled] = useState<boolean>(checked);
