@@ -4,6 +4,5 @@ type T_User = {
 }
 
 export type T_GetUsersResponse = {
-    users: T_User[],
-    curUser: string
+    users: T_User[]
 }
