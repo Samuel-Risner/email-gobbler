@@ -78,9 +78,13 @@ class AuthHandler:
 
         return self.__is_authenticated(username, token)
 
-    def logout_all(self, user: User) -> None:
+    def logout_all(self, user: User) -> bool:
+        if user.name_utf8 not in self.user_map: return False
+
         self.user_map[user.name_utf8]["tokens"] = []
         user.save_auth_tokens([])
+
+        return True
 
     def logout_and_add(self, old_username: str, old_user: User, new_username: str, new_user: User):
         del self.user_map[old_username]
