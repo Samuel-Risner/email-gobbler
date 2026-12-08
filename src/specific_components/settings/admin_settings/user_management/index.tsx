@@ -52,6 +52,7 @@ export default function UserManagement(
               close={ () => setCurAction(null) }
               username={ data.name }
               mayModifyAdmin={ curUser === data.name } // TODO
+              onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
             />
           )}><EditImg /></button>
 

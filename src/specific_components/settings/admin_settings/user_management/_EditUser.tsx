@@ -9,11 +9,13 @@ import Fetcher from "../../../../Fetcher/Fetcher";
 import CONSTANTS from "../../../../constants/constants";
 
 export default function EditUser(
-  { username, admin, close, mayModifyAdmin }:
-  { username: string, admin: boolean, close: () => void, mayModifyAdmin: boolean }
+  { username, admin, close, mayModifyAdmin, onSuccess }:
+  { username: string, admin: boolean, close: () => void, mayModifyAdmin: boolean, onSuccess: () => void }
 ) {
   const [fetchData, setFetchData] = useState<T_FetchArg<T_API_EditUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
+
+  if (fetchData.state === "Fetched successfully!") onSuccess();
 
   return (
     <>
