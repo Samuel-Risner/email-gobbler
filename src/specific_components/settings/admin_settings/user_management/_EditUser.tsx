@@ -15,7 +15,7 @@ export default function EditUser(
   const [fetchData, setFetchData] = useState<T_FetchArg<T_API_EditUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (fetchData.state === "Fetched successfully!") onSuccess();
+  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) onSuccess();
 
   return (
     <>
@@ -29,6 +29,8 @@ export default function EditUser(
         formRef={ formRef }
         errMsg={ fetchData.data === null? null : fetchData.data.errMsg }
         disableSubmit={ false }
+        submitText="Apply"
+
         child={<>
           <label htmlFor="newUsername">New username</label>
           <Input name="newUsername" id="newUsername" defaultValue={ username } />
@@ -40,7 +42,7 @@ export default function EditUser(
             <Toggle name="makeAdmin" id="makeAdmin" labelText="Admin" checked={ admin } />
           }
 
-          <input name="oldUsername" hidden value={ username } />
+          <input name="oldUsername" hidden defaultValue={ username } />
         </>}
       />
     </>

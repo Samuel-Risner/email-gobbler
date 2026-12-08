@@ -3,8 +3,8 @@ import CloseIcon from "../icons/Close";
 import SubmitButton from "../ui_components/SubmitButton";
 
 export default function InputOverlay(
-  { child, close, title, fetching, startFetching, formRef, errMsg, disableSubmit }:
-  { child: JSX.Element, close: () => void, title: string, fetching: boolean, startFetching: () => void, formRef: React.RefObject<HTMLFormElement | null>, errMsg: string | null, disableSubmit: boolean }
+  { child, close, title, fetching, startFetching, formRef, errMsg, disableSubmit, submitText }:
+  { child: JSX.Element, close: () => void, title: string, fetching: boolean, startFetching: () => void, formRef: React.RefObject<HTMLFormElement | null>, errMsg: string | null, disableSubmit: boolean, submitText: string }
 ) {
   return (
     <div>
@@ -21,7 +21,7 @@ export default function InputOverlay(
             { child }
 
             <div className="pt-4">
-              <SubmitButton text="Apply" disabled={ disableSubmit } fetching={ fetching } onClick={ (e) => { e.preventDefault(); startFetching(); }} />
+              <SubmitButton text={ submitText } disabled={ disableSubmit } fetching={ fetching } onClick={ (e) => { e.preventDefault(); startFetching(); }} />
             </div>
           </form>
 

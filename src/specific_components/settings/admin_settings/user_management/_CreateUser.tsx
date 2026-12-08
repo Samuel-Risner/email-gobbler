@@ -18,7 +18,7 @@ export default function CreateUser(
   const [usernameValid, setUsernameValid] = useState<boolean>(false);
   const [passwordValid, setPasswordValid] = useState<boolean>(false);
 
-  if (fetchData.state === "Fetched successfully!") onSuccess();
+  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) onSuccess();
 
   return (
     <>
@@ -32,6 +32,7 @@ export default function CreateUser(
         formRef={ formRef }
         errMsg={ fetchData.data === null? null : fetchData.data.errMsg }
         disableSubmit={ !(usernameValid && passwordValid) }
+        submitText="Create"
 
         child={<>
           <label htmlFor="username" className="font-semibold">Username</label>

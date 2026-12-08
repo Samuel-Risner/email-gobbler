@@ -8,6 +8,7 @@ import LogoutImg from "./_LogoutImg";
 import DeleteImg from "./_DeleteImg";
 import EditUser from "./_EditUser";
 import CreateUser from "./_CreateUser";
+import LogoutAll from "./_LogoutAll";
 
 export default function UserManagement(
   { curUser }:
@@ -59,7 +60,13 @@ export default function UserManagement(
 
           <div>{ data.sessionsCount }</div>
 
-          <button key={`${index}-logout`} className="m-auto"><LogoutImg /></button>
+          <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurAction(
+            <LogoutAll
+              close={ () => setCurAction(null) }
+              onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+              username={ data.name }
+            />
+          )}><LogoutImg /></button>
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
             <button key={`${index}-delete`} className="m-auto"><DeleteImg /></button>
