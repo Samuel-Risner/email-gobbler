@@ -12,10 +12,16 @@ export default function App(
   { cookieManager: CookieManager }
 ) {
   const [appState, setAppState] = useState<T_AppState>("Mail");
+  const [curUser, setCurUser] = useState<string | null>(cookieManager.getCurUser());
 
-  if (new URLSearchParams(window.location.search).get("login") === "required") {
+  // if (new URLSearchParams(window.location.search).get("login") === "required") {
+  //   // if (appState !== "Login") setAppState("Login");
+  //   return <Login cookieManager={ cookieManager } loginFinished={ () => { removeSearchParam("login"); setAppState("Mail"); } } />
+  // }
+
+  if (curUser === null) {
     // if (appState !== "Login") setAppState("Login");
-    return <Login cookieManager={ cookieManager } loginFinished={ () => { removeSearchParam("login"); setAppState("Mail"); } } />
+    return <Login cookieManager={ cookieManager } loginFinished={ () => { setCurUser(cookieManager.getCurUser()); setAppState("Mail"); } } />
   }
 
   return (
@@ -24,7 +30,7 @@ export default function App(
         goToSettings={ () => {setAppState("Settings")} }
       />
 
-      { appState === "Settings"? <Settings /> : <></> }
+      { appState === "Settings"? <Settings curUser={ curUser } /> : <></> }
     </>
   )
 }

@@ -47,11 +47,23 @@ export default class CookieManager {
 
         if (username === undefined || authToken === undefined) return;
 
+        // check if already exists
         for (const d of this.cookies) {
             if (d[0] === username && d[1] === authToken) return;
         }
 
         this.cookies.push([username, authToken]);
+    }
+
+    public getCurUser(): string | null {
+        const cookieDict = this.getCookieDict();
+
+        const username = cookieDict.get(CONSTANTS.COOKIES.AUTH_USERNAME_COOKIE_NAME);
+        const authToken = cookieDict.get(CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME);
+
+        if (username === undefined || authToken === undefined) return null;
+
+        return username;
     }
 
 }
