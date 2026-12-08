@@ -46,7 +46,7 @@ export default function UserManagement(
           <div key={`${index}-username`}>{ curUser === data.name? `[${data.name}]` : data.name }</div>
           <div key={`${index}-admin`}>{ data.admin? "Admin" : "" }</div>
 
-          <button key={`${index}-edit`} onClick={ () => setCurAction(
+          <button key={`${index}-edit`} className="m-auto" onClick={ () => setCurAction(
             <EditUser
               admin={ data.admin }
               close={ () => setCurAction(null) }
@@ -56,10 +56,10 @@ export default function UserManagement(
             />
           )}><EditImg /></button>
 
-          <button key={`${index}-logout`}><LogoutImg /></button>
+          <button key={`${index}-logout`} className="m-auto"><LogoutImg /></button>
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
-            <button key={`${index}-delete`}><DeleteImg /></button>
+            <button key={`${index}-delete`} className="m-auto"><DeleteImg /></button>
           }
         </>
       ) }
