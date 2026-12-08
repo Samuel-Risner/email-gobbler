@@ -91,6 +91,11 @@ class AuthHandler:
         old_user.save_auth_tokens([])
         self.user_map[new_username] = { "user": new_user, "tokens": [] }
 
+    def delete_user(self, user: User) -> None:
+        if user.name_utf8 not in self.user_map: return None
+        del self.user_map[user.name_utf8]
+        user.save_auth_tokens([])
+
     def get_sessions_count(self, user: User) -> int:
         u = self.user_map.get(user.name_utf8)
         if u is None: return -1

@@ -12,6 +12,7 @@ from constants.loggerinos import USER_HANDLER_LOGGER
 from handlers.user import User
 from helpers.b64 import b64_to_str, str_to_base64
 from types_api.admin.create_user import T_API_CreateUser_Res
+from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
 from types_api.admin.logout_all import T_API_LogoutAll_Res
@@ -149,11 +150,9 @@ class UserHandler:
         c_res = CHECK_username.check_flask_args(request_form, data)
     
         if c_res is not None: return { "success": False, "errMsg": c_res["error"] or "Error parsing username" }
-    
         if data["username"] is None: return { "success": False, "errMsg": "Error parsing username" }
     
         user = self.find_user(data["username"])
-    
         if user is None: return { "success": False, "errMsg": "User does not exist" }
     
         l_res = auth_handler.logout_all(user)
@@ -162,7 +161,26 @@ class UserHandler:
             return { "success": True, "errMsg": None }
         else:
             return { "success": False, "errMsg": "Logout failed" }
-    
+
+    def API_delete_user(self, request_form: dict[str, str], auth_handler: AuthHandler, src_admin: User) -> T_API_DeleteUser_Res:
+        data: dict[str, str|None] = { "username": None }
+        c_res = CHECK_username.check_flask_args(request_form, data)
+
+        if c_res is not None: return { "success": False, "errMsg": c_res["error"] or "Error parsing username" }
+        if data["username"] is None: return { "success": False, "errMsg": "Error parsing username" }
+
+        user = self.find_user(data["username"])
+        if user is None: return { "success": False, "errMsg": "User does not exist" }
+
+        if src_admin.name_utf8 == user.name_utf8: return { "success": False, "errMsg": "Users may not delete themselves" }
+
+        auth_handler.delete_user(user)
+        self.users.remove(user)
+        self.__save_user_data()
+        user.delete_files()
+
+        return { "success": True, "errMsg": None }
+
     # TODO: remove
     def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
         USER_HANDLER_LOGGER.debug("Creating new user...")

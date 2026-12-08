@@ -1,5 +1,4 @@
-import json
-import os
+import json, os, shutil
 from pathlib import Path
 from typing import TypedDict
 
@@ -88,3 +87,6 @@ class User:
         if new_username is not None: self.name_utf8 = new_username
         if new_password is not None: self.pswd_hash = bcrypt.hashpw(new_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
         self.admin = make_admin
+
+    def delete_files(self) -> None:
+        shutil.rmtree(self.DATA_FOLDER)

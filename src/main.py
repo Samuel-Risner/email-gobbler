@@ -97,5 +97,15 @@ def api_logout_all():
 
     return jsonify(user_handler.API_logout_all(request.form, auth_handler))
 
+@app.route("/api/admin/delete_user", methods=["POST"])
+def api_delete_user():
+    user = auth_handler.is_authenticated_cookie(request.cookies)
+
+    if user is None or not user.admin:
+        res: T_API_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        return jsonify(res)
+
+    return jsonify(user_handler.API_delete_user(request.form, auth_handler, user))
+
 if __name__ == "__main__":
     app.run(port=5000, host="127.0.0.1", debug=True)
