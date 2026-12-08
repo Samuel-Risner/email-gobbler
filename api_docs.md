@@ -89,7 +89,7 @@ Server
 > ```ts
 > {
 >   "success": boolean
->   "users": { "name": string, "admin": boolean }[]
+>   "users": { "name": string, "admin": boolean, sessionsCount: number }[]
 > }
 > ```
 
