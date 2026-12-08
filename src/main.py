@@ -1,6 +1,5 @@
 from flask import Flask, Response, render_template, request, redirect, url_for, jsonify
 
-from checks.username import CHECK_username
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME
 from constants.my_paths import STATIC_DIR, TEMPLATES_DIR
 from handlers.user_handler import UserHandler
@@ -96,7 +95,7 @@ def api_logout_all():
         res: T_API_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
         return jsonify(res)
 
-    return jsonify(user_handler.API_logout_all(request.form, auth_handler))    
+    return jsonify(user_handler.API_logout_all(request.form, auth_handler))
 
 if __name__ == "__main__":
     app.run(port=5000, host="127.0.0.1", debug=True)
