@@ -34,10 +34,11 @@ export default function UserManagement(
       )}>Add User</button>
     </div>
 
-    <div className="grid grid-cols-5 text-center">
+    <div className="grid grid-cols-6 text-center">
       <div className="font-bold border-b-2">Username</div>
       <div className="font-bold border-b-2">Admin</div>
       <div className="font-bold border-b-2">Edit</div>
+      <div className="font-bold border-b-2">Sessions</div>
       <div className="font-bold border-b-2">Logout</div>
       <div className="font-bold border-b-2">Delete</div>
 
@@ -55,6 +56,8 @@ export default function UserManagement(
               onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
             />
           )}><EditImg /></button>
+
+          <div>{ data.sessionsCount }</div>
 
           <button key={`${index}-logout`} className="m-auto"><LogoutImg /></button>
 
