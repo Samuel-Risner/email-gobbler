@@ -158,3 +158,31 @@ Server
 >   "errMsg": string
 > }
 > ```
+
+
+
+### `/api/admin/delete_user`
+
+
+
+Client:
+
+> Method: `POST` <br>
+> Type: `HTML form data`
+>
+> keys: `username`
+
+Server
+
+> Type: `JSON`
+>
+> JSON:
+> ```ts
+> {
+>   "success": true,
+>   "errMsg": null
+> } | {
+>   "success": false,
+>   "errMsg": string
+> }
+> ```
