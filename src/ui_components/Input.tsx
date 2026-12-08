@@ -23,7 +23,13 @@ export default function Input(
   }
 
   return (<>
-    <input className={`bg-gray-200 border-gray-200 px-2 rounded-md w-40 border-2 ${invalid === true? " border-red-500" : ""}`} value={ value } onChange={ updateValue } {...args} />
+    <input
+      className={`bg-gray-200 border-gray-200 px-2 rounded-md w-40 border-2 ${invalid === true? " border-red-500" : ""}`}
+      value={ value }
+      onChange={ updateValue }
+      {...args}
+    />
+    
     { args.minLength === undefined? <></> : <div className="text-sm">Minimum length: { args.minLength }</div> }
     { args.maxLength === undefined? <></> : <div className="text-sm">Maximum length: { args.maxLength }</div> }
     { validChars === undefined || validCharsHumanReadable === undefined? <></> : <div className="text-sm">Valid chars: { validCharsHumanReadable }</div> }

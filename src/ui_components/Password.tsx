@@ -24,7 +24,13 @@ export default function Password(
   return(
     <>
       <div className="flex flex-row w-40">
-        <input className={ `bg-gray-200 border-2 border-gray-200 px-2 rounded-md w-33 ${invalid === true? " border-red-500" : ""}` } {...args} type={showPassword ? "text" : "password"} onChange={ updateValue } />
+        <input
+          className={ `bg-gray-200 border-2 border-gray-200 px-2 rounded-md w-33 ${invalid === true? " border-red-500" : ""}` }
+          type={showPassword ? "text" : "password"}
+          value={ value }
+          onChange={ updateValue }
+          {...args}
+        />
 
         <div className="flex grow"></div>
 
