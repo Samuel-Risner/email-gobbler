@@ -88,6 +88,7 @@ Server
 > JSON:
 > ```ts
 > {
+>   "success": boolean
 >   "users": { "name": string, "admin": boolean }[]
 > }
 > ```
@@ -106,6 +107,10 @@ Client:
 > keys: `oldUsername`, `newUsername`, `newPassword` and `makeAdmin`
 >
 > if `makeAdmin` is equal to `on` the user should be made an admin, otherwise admin privileges should be removed (a user may not remove their own admin privileges)
+>
+> `newPassword` is optional/can be empty if it should not be changed
+>
+> `newUsername` is optional/can be empty if it should not be changed
 
 Server
 
@@ -121,6 +126,10 @@ Server
 >   "errMsg": string
 > }
 > ```
+
+Notes:
+
+All sessions of the user being edited will be invalidated if the API call succeeds.
 
 
 
