@@ -86,3 +86,8 @@ class AuthHandler:
         del self.user_map[old_username]
         old_user.save_auth_tokens([])
         self.user_map[new_username] = { "user": new_user, "tokens": [] }
+
+    def get_sessions_count(self, user: User) -> int:
+        u = self.user_map.get(user.name_utf8)
+        if u is None: return -1
+        return len(u["tokens"])

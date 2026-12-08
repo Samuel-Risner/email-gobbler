@@ -73,7 +73,7 @@ def api_admin_get_users():
         res: T_API_GetUsers_Res = { "success": False, "users": [] }
         return jsonify(res)
 
-    return jsonify(user_handler.API_get_users())
+    return jsonify(user_handler.API_get_users(auth_handler))
 
 @app.route("/api/admin/edit_user", methods=["POST"])
 def api_edit_user():

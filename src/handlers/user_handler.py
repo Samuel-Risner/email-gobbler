@@ -80,13 +80,14 @@ class UserHandler:
 
         return { "success": True, "errMsg": None }
 
-    def API_get_users(self) -> T_API_GetUsers_Res:
+    def API_get_users(self, auth_handler: AuthHandler) -> T_API_GetUsers_Res:
             res: T_API_GetUsers_Res = { "users": [], "success": True }
     
             for user in self.users:
                 res["users"].append({
                     "name": user.name_utf8,
-                    "admin": user.admin
+                    "admin": user.admin,
+                    "sessionsCount": auth_handler.get_sessions_count(user)
                 })
     
             return res
