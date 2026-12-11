@@ -6,9 +6,10 @@ from handlers.user_handler import UserHandler
 from handlers.auth_handler import AUTH_USERNAME_COOKIE_NAME, AuthHandler
 from helpers.load_csp import load_csp
 from types_api.admin.create_user import T_API_CreateUser_Res
+from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
-from types_api.admin.logout_all import T_API_LogoutAll_Res
+from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
@@ -92,7 +93,7 @@ def api_logout_all():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
-        res: T_API_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        res: T_API_Admin_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
         return jsonify(res)
 
     return jsonify(user_handler.API_logout_all(request.form, auth_handler))
@@ -102,7 +103,7 @@ def api_delete_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
-        res: T_API_LogoutAll_Res = { "success": False, "errMsg": "Missing admin privileges" }
+        res: T_API_DeleteUser_Res = { "success": False, "errMsg": "Missing admin privileges" }
         return jsonify(res)
 
     return jsonify(user_handler.API_delete_user(request.form, auth_handler, user))

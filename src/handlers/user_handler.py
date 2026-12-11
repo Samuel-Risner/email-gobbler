@@ -15,7 +15,7 @@ from types_api.admin.create_user import T_API_CreateUser_Res
 from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
-from types_api.admin.logout_all import T_API_LogoutAll_Res
+from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
 
 if TYPE_CHECKING:
     from handlers.auth_handler import AuthHandler
@@ -82,7 +82,7 @@ class UserHandler:
 
         user = self.__create_user(data["username"], data["username"], is_admin)
         auth_handler.add_user(user)
-        
+
         return { "success": True, "errMsg": None }
 
     def API_get_users(self, auth_handler: AuthHandler) -> T_API_GetUsers_Res:
@@ -149,7 +149,7 @@ class UserHandler:
 
         return { "success": True, "errMsg": None }
 
-    def API_logout_all(self, request_form: dict[str, str], auth_handler: AuthHandler) -> T_API_LogoutAll_Res:
+    def API_logout_all(self, request_form: dict[str, str], auth_handler: AuthHandler) -> T_API_Admin_LogoutAll_Res:
         data: dict[str, str|None] = { "username": None }
         c_res = CHECK_username.check_flask_args(request_form, data)
     
