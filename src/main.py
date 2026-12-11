@@ -10,7 +10,6 @@ from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
 from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
-from types_api.general.logout import T_API_Logout_Res
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
