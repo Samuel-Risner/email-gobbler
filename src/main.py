@@ -36,8 +36,12 @@ def index():
 
     return render_template("index.html")
 
+#
+# - general api
+#
+
 @app.route("/api/login", methods=["POST"])
-def login():
+def api_login():
     username_utf8 = request.form.get("username")
     password = request.form.get("password")
 
@@ -54,8 +58,20 @@ def login():
     res.set_cookie(AUTH_USERNAME_COOKIE_NAME, username_utf8, secure=False)
     return res
 
+@app.route("/api/logout", methods=["POST"])
+def api_logout():
+    return "TODO"
+
+@app.route("/api/logout_all", methods=["POST"])
+def api_logout_all():
+    return "TODO"
+
+#
+# admin api
+#
+
 @app.route("/api/admin/create_user", methods=["POST"])
-def api_create_user():
+def api_admin_create_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
@@ -77,7 +93,7 @@ def api_admin_get_users():
     return jsonify(user_handler.API_get_users(auth_handler))
 
 @app.route("/api/admin/edit_user", methods=["POST"])
-def api_edit_user():
+def api_admin_edit_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
@@ -89,7 +105,7 @@ def api_edit_user():
     return jsonify(user_handler.API_edit_user(make_admin, request.form, user, auth_handler))
 
 @app.route("/api/admin/logout_all", methods=["POST"])
-def api_logout_all():
+def api_admin_logout_all():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
@@ -99,7 +115,7 @@ def api_logout_all():
     return jsonify(user_handler.API_logout_all(request.form, auth_handler))
 
 @app.route("/api/admin/delete_user", methods=["POST"])
-def api_delete_user():
+def api_admin_delete_user():
     user = auth_handler.is_authenticated_cookie(request.cookies)
 
     if user is None or not user.admin:
