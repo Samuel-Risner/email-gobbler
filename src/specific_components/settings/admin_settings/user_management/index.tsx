@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 import type { T_FetchArg } from "../../../../Fetcher/types";
 import FetchStateDisplayLarge from "../../../../Fetcher/FetchStateDisplayLarge";
 import Fetcher from "../../../../Fetcher/Fetcher";

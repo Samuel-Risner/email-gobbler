@@ -1,4 +1,4 @@
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, useState } from "react";
 import InputOverlay from "../../../../helpers/InputOverlay";
 import type { T_FetchArg } from "../../../../Fetcher/types";
 import type { T_API_LogoutSelf_Res } from "../../../../types_api/general/logout_self";
