@@ -4,7 +4,8 @@ import time, uuid
 import bcrypt
 
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME, AUTH_USERNAME_COOKIE_NAME
-from handlers.user import AuthToken, User
+from handlers.auth_token import AuthToken
+from handlers.user import User
 
 from handlers.user_handler import UserHandler
 
@@ -29,7 +30,7 @@ class AuthHandler:
 
         return AuthToken(token, timestamp)
 
-    def authenticate(self, user_handler: UserHandler, name_utf8: str, pswd: str) -> None | str:
+    def authenticate_pswd(self, user_handler: UserHandler, name_utf8: str, pswd: str) -> None | str:
         # TODO: add protection for hashing
 
         user = user_handler.find_user(name_utf8)

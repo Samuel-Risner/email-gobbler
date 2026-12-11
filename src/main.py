@@ -48,7 +48,7 @@ def api_login():
     if username_utf8 is None or password is None:
         return jsonify({ "success": False, "errMsg": "Missing password and/or username" })
 
-    token = auth_handler.authenticate(user_handler, username_utf8, password)
+    token = auth_handler.authenticate_pswd(user_handler, username_utf8, password)
 
     if token is None:
         return jsonify({ "success": False, "errMsg": "Authentication failed" })
