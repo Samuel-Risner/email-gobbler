@@ -63,7 +63,7 @@ def api_create_user():
 
     is_admin = request.form.get("isAdmin") == "on"
 
-    return jsonify(user_handler.API_create_user(is_admin, request.form))
+    return jsonify(user_handler.API_create_user(is_admin, request.form, auth_handler))
 
 @app.route("/api/admin/get_users", methods=["GET"])
 def api_admin_get_users():

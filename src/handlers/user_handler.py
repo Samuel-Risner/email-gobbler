@@ -54,19 +54,22 @@ class UserHandler:
     def __user_exists(self, name_utf8: str) -> bool:
         return self.find_user(name_utf8) is not None
 
-    def __create_user(self, name_utf8: str, pswd: str, admin: bool) -> None:
+    def __create_user(self, name_utf8: str, pswd: str, admin: bool) -> User:
         hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
 
-        self.users.append(User(
+        user = User(
             name_utf8,
             hash.decode("utf-8"),
             self.__increment_and_save_user_id_counter(),
             admin,
-        ))
+        )
 
+        self.users.append(user)
         self.__save_user_data()
 
-    def API_create_user(self, is_admin: bool, request_form: dict[str, str]) -> T_API_CreateUser_Res:
+        return user
+
+    def API_create_user(self, is_admin: bool, request_form: dict[str, str], auth_handler: AuthHandler) -> T_API_CreateUser_Res:
         data = { "username": "", "password": "" }
 
         username_res = CHECK_username.check_flask_args(request_form, data)
@@ -77,8 +80,9 @@ class UserHandler:
 
         if self.__user_exists(data["username"]): return { "success": False, "errMsg": "User already exists" }
 
-        self.__create_user(data["username"], data["username"], is_admin)
-
+        user = self.__create_user(data["username"], data["username"], is_admin)
+        auth_handler.add_user(user)
+        
         return { "success": True, "errMsg": None }
 
     def API_get_users(self, auth_handler: AuthHandler) -> T_API_GetUsers_Res:
