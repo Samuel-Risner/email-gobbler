@@ -2,38 +2,44 @@ import { type JSX, useState } from "react";
 import type { T_FetchArg } from "../../../../Fetcher/types";
 import FetchStateDisplayLarge from "../../../../Fetcher/FetchStateDisplayLarge";
 import Fetcher from "../../../../Fetcher/Fetcher";
-import type { T_GetUsersResponse } from "../../../../types_api/admin/getUsers";
-import EditImg from "./_EditImg";
-import LogoutImg from "./_LogoutImg";
-import DeleteImg from "./_DeleteImg";
+import type { T_API_Admin_GetUsers_Res } from "../../../../types_api/admin/getUsers";
+import EditIcon from "../../../../icons/Edit";
+import LogoutIcon from "../../../../icons/Logout";
+import DeleteIcon from "../../../../icons/Delete";
 import EditUser from "./_EditUser";
 import CreateUser from "./_CreateUser";
 import LogoutAll from "./_LogoutAll";
 import DeleteUser from "./_DeleteUser";
+import CONSTANTS from "../../../../constants/constants";
+
+type T_overlayToShow = "none" | "add" | "edit" | "logout" | "delete";
 
 export default function UserManagement(
   { curUser }:
   { curUser: string }
 ) {
-  const [getUsersData, setGetUsersData] = useState<T_FetchArg<T_GetUsersResponse>>({ state: "Fetching...", data: null});
-  const [curAction, setCurAction] = useState<JSX.Element | null>(null);
+  const [getUsersData, setGetUsersData] = useState<T_FetchArg<T_API_Admin_GetUsers_Res>>({ state: "Fetching...", data: null});
+  const [curOverlayToShow, setCurOverlayToShow] = useState<T_overlayToShow>("none");
 
-  if (getUsersData.state !== "Fetched successfully!")return (
+  if (getUsersData.state !== "Fetched successfully!") return (
     <div>
-      <Fetcher form={ null } method="GET" setState={ setGetUsersData } state={ getUsersData.state } url="http://localhost:5000/api/admin/get_users" />
+      <Fetcher form={ null } method="GET" setState={ setGetUsersData } state={ getUsersData.state } url={ `${CONSTANTS.BASE_URL}/api/admin/get_users` } />
       <FetchStateDisplayLarge fetchState={ getUsersData.state } />
     </div>
   );
 
   return (<>
-  {/* Add user */}
+    {/* add user */}
+
+    { curOverlayToShow === "add"?
+      <CreateUser 
+        close={ () => setCurOverlayToShow("none") }
+        onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ state: "Fetching...", data: null }); } }
+      />
+    : <></> }
+
     <div>
-      <button onClick={ () => setCurAction(
-        <CreateUser 
-          close={ () => setCurAction(null) }
-          onSuccess={ () => { setCurAction(null); setGetUsersData({ state: "Fetching...", data: null }); } }
-        />
-      )}>Add User</button>
+      <button onClick={ () => setCurOverlayToShow("add") }>Add User</button>
     </div>
 
     <div className="grid grid-cols-6 text-center">
@@ -44,48 +50,59 @@ export default function UserManagement(
       <div className="font-bold border-b-2">Logout</div>
       <div className="font-bold border-b-2">Delete</div>
 
-      { getUsersData.data.users.map((data, index) =>
-        <>
+      { getUsersData.data.users.map((data, index) => <>
+        {/* edit user overlay */}
+
+        { curOverlayToShow === "edit"?
+          <EditUser
+          key={`${index}-overlayEdit`}
+            admin={ data.admin }
+            close={ () => setCurOverlayToShow("none") }
+            username={ data.name }
+            mayModifyAdmin={ curUser === data.name }
+            onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+          />
+        : <></> }
+
+        {/* logout user overlay */}
+
+        { curOverlayToShow === "logout"?
+          <LogoutAll
+            key={`${index}-overlayLogout`}
+            close={ () => setCurOverlayToShow("none") }
+            onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+            username={ data.name }
+          />
+        : <></> }
+
+        {/* delete user overlay */}
+
+        { curOverlayToShow === "delete"?
+          <DeleteUser
+            key={`${index}-overlayDelete`}
+            close={ () => setCurOverlayToShow("none") }
+            onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
+            username={ data.name }
+          />
+        : <></> }
+
           <div key={`${index}-username`}>{ curUser === data.name? `[${data.name}]` : data.name }</div>
           <div key={`${index}-admin`}>{ data.admin? "Admin" : "" }</div>
 
-          <button key={`${index}-edit`} className="m-auto" onClick={ () => setCurAction(
-            <EditUser
-              admin={ data.admin }
-              close={ () => setCurAction(null) }
-              username={ data.name }
-              mayModifyAdmin={ curUser === data.name }
-              onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
-            />
-          )}><EditImg /></button>
+          <button key={`${index}-edit`} className="m-auto" onClick={ () => setCurOverlayToShow("edit") }><EditIcon /></button>
 
-          <div>{ data.sessionsCount }</div>
+          <div key={`${index}-sessionCount`}>{ data.sessionsCount }</div>
 
-          { data.sessionsCount === 0? <div key={`${index}-logout`}></div> :
-            <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurAction(
-              <LogoutAll
-                close={ () => setCurAction(null) }
-                onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
-                username={ data.name }
-              />
-            )}><LogoutImg /></button>
+          { data.sessionsCount === 0 || curUser === data.name? <div key={`${index}-logout`}></div> :
+            <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurOverlayToShow("logout") }><LogoutIcon /></button>
           }
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
-            <button key={`${index}-delete`} className="m-auto" onClick={ () => setCurAction(
-              <DeleteUser
-                close={ () => setCurAction(null) }
-                onSuccess={ () => { setCurAction(null); setGetUsersData({ "state": "Fetching...", "data": null}); } }
-                username={ data.name }
-              />
-            )}><DeleteImg /></button>
+            <button key={`${index}-delete`} className="m-auto" onClick={ () => setCurOverlayToShow("delete") }><DeleteIcon /></button>
           }
         </>
       ) }
 
-      {/* <InputOverlay child={ <div>X</div> } /> */}
     </div>
-
-    { curAction }
   </>);
 }

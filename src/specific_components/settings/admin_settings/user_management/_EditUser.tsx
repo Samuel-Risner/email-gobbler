@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import InputOverlay from "../../../../helpers/InputOverlay";
 import type { T_FetchArg } from "../../../../Fetcher/types";
-import type { T_API_EditUser_Res } from "../../../../types_api/admin/editUser";
+import type { T_API_Admin_EditUser_Res } from "../../../../types_api/admin/editUser";
 import Input from "../../../../ui_components/Input";
 import Password from "../../../../ui_components/Password";
 import Toggle from "../../../../ui_components/Toggle";
@@ -12,10 +12,13 @@ export default function EditUser(
   { username, admin, close, mayModifyAdmin, onSuccess }:
   { username: string, admin: boolean, close: () => void, mayModifyAdmin: boolean, onSuccess: () => void }
 ) {
-  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_EditUser_Res>>({ state: "Not fetched yet", data: null });
+  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_Admin_EditUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) onSuccess();
+  useEffect(() => {
+    if (fetchData.state === "Fetched successfully!" && fetchData.data.success)
+      onSuccess();
+  }, [fetchData.state]);
 
   return (
     <>

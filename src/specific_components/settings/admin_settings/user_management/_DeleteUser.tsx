@@ -1,18 +1,21 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Fetcher from "../../../../Fetcher/Fetcher";
 import type { T_FetchArg } from "../../../../Fetcher/types";
 import InputOverlay from "../../../../helpers/InputOverlay";
 import CONSTANTS from "../../../../constants/constants";
-import type { T_API_CreateUser_Res } from "../../../../types_api/admin/createUser";
+import type { T_API_Admin_CreateUser_Res } from "../../../../types_api/admin/createUser";
 
 export default function DeleteUser(
   { close, onSuccess, username }:
   { close: () => void, onSuccess: () => void, username: string }
 ) {
-  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_CreateUser_Res>>({ state: "Not fetched yet", data: null });
+  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_Admin_CreateUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
 
-  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) onSuccess();
+  useEffect(() => {
+    if (fetchData.state === "Fetched successfully!" && fetchData.data.success)
+      onSuccess();
+  }, [fetchData.state])
 
   return (
     <>

@@ -1,4 +1,4 @@
-export type T_API_EditUser_Res = {
+export type T_API_Admin_EditUser_Res = {
     success: true,
     errMsg: null
 } | {

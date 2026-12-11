@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Fetcher from "../../../../Fetcher/Fetcher";
 import type { T_FetchArg } from "../../../../Fetcher/types";
 import InputOverlay from "../../../../helpers/InputOverlay";
 import CONSTANTS from "../../../../constants/constants";
-import type { T_API_CreateUser_Res } from "../../../../types_api/admin/createUser";
+import type { T_API_Admin_CreateUser_Res } from "../../../../types_api/admin/createUser";
 import Input from "../../../../ui_components/Input";
 import Password from "../../../../ui_components/Password";
 import Toggle from "../../../../ui_components/Toggle";
@@ -12,13 +12,16 @@ export default function CreateUser(
   { close, onSuccess }:
   { close: () => void, onSuccess: () => void }
 ) {
-  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_CreateUser_Res>>({ state: "Not fetched yet", data: null });
+  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_Admin_CreateUser_Res>>({ state: "Not fetched yet", data: null });
   const formRef = useRef<HTMLFormElement>(null);
 
   const [usernameValid, setUsernameValid] = useState<boolean>(false);
   const [passwordValid, setPasswordValid] = useState<boolean>(false);
 
-  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) onSuccess();
+  useEffect(() => {
+    if (fetchData.state === "Fetched successfully!" && fetchData.data.success)
+      onSuccess();
+  }, [fetchData.state]);
 
   return (
     <>

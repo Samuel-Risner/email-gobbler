@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Fetcher from "../Fetcher/Fetcher";
 import type { T_FetchArg } from "../Fetcher/types";
 import type CookieManager from "../helpers/CookieManager";
 import CONSTANTS from "../constants/constants";
-import type { T_LoginResponse } from "../types_api/general/login";
+import type { T_API_Login_Res } from "../types_api/general/login";
 import Input from "../ui_components/Input";
 import Password from "../ui_components/Password";
 import SubmitButton from "../ui_components/SubmitButton";
@@ -14,18 +14,19 @@ export default function Login(
   { cookieManager: CookieManager, loginFinished: () => void }
 ) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [fetchData, setFetchData] = useState<T_FetchArg<T_LoginResponse>>({ state: "Not fetched yet", data: null });
+  const [fetchData, setFetchData] = useState<T_FetchArg<T_API_Login_Res>>({ state: "Not fetched yet", data: null });
 
-  if (fetchData.state === "Fetched successfully!" && fetchData.data.success) {
-    // cookieManager.saveCurCookie();
-    loginFinished();
-    return <></>;
-  }
+  useEffect(() => {
+    if (fetchData.state === "Fetched successfully!" && fetchData.data.success)
+      loginFinished();
+  }, [fetchData]);
 
   return (
     <div className="flex w-screen h-screen justify-center">
       <div className="flex h-3/5">
         <form ref={ formRef } className="flex flex-col items-center justify-center gap-2">
+
+          <Fetcher method="POST" setState={ setFetchData } state={ fetchData.state } url={ `${CONSTANTS.BASE_URL}/api/login` } form={ formRef.current } />
           
           <label htmlFor="username">Username</label>
           <Input
@@ -40,8 +41,6 @@ export default function Login(
             name="password"
             id="password"
           />
-
-          <Fetcher method="POST" setState={ setFetchData } state={ fetchData.state } url={ `${CONSTANTS.BASE_URL}/api/login` } form={ formRef.current } />
 
           { fetchData.state === "Fetched successfully!" && !fetchData.data.success? <ErrorText text={ fetchData.data.errMsg } /> : <></> }
 
@@ -63,6 +62,7 @@ export default function Login(
             </button>
           )}
         </div>
+
       </div>
     </div>
   );

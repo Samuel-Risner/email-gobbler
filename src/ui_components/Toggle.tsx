@@ -11,7 +11,7 @@ export default function Toggle(
   const [toggled, setToggled] = useState<boolean>(checked);
 
   return (
-    <div>
+    <div className="flex flex-row">
       <label htmlFor={ args.id } className={ `${toggled? "" : "line-through"}` }>{ labelText }</label>
       <input checked={ toggled } type="checkbox" className="" { ...args } onChange={ (e: ChangeEvent<HTMLInputElement>) => setToggled(e.target.checked)} />
     </div>

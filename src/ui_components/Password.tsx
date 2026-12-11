@@ -1,8 +1,6 @@
 import { useState, type InputHTMLAttributes } from "react";
-import PasswordSetHide from "../icons/PasswordSetHide";
-import PasswordSetShow from "../icons/PasswordSetShow";
-
-type InputProps = InputHTMLAttributes<HTMLInputElement>;
+import PasswordSetHideIcon from "../icons/PasswordSetHide";
+import PasswordSetShowIcon from "../icons/PasswordSetShow";
 
 export default function Password(
   { reportInvalid, reportValid, invalid, ...args }:
@@ -35,7 +33,7 @@ export default function Password(
         <div className="flex grow"></div>
 
         <button onClick={ () => setShowPassword(!showPassword) } type="button">
-          { showPassword? <PasswordSetHide /> : <PasswordSetShow />}
+          { showPassword? <PasswordSetHideIcon /> : <PasswordSetShowIcon />}
         </button>
       </div>
 

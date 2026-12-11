@@ -4,6 +4,7 @@ type T_User = {
     sessionsCount: number
 }
 
-export type T_GetUsersResponse = {
+export type T_API_Admin_GetUsers_Res = {
+    success: boolean,
     users: T_User[]
 }

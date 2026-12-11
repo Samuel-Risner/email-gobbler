@@ -1,4 +1,4 @@
-export type T_LoginResponse = {
+export type T_API_Login_Res = {
     success: true,
     errMsg: null
 } | {

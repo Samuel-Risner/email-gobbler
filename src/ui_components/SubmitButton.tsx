@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type ButtonHTMLAttributes } from "react";
+import { type ButtonHTMLAttributes } from "react";
 
 interface BtnProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
   text: string;

@@ -5,6 +5,7 @@ import type { T_API_LogoutSelf_Res } from "../../../../types_api/general/logout_
 import type { T_API_LogoutAllSelf_Res } from "../../../../types_api/general/logout_all_self";
 import Fetcher from "../../../../Fetcher/Fetcher";
 import ErrorText from "../../../../ui_components/ErrorText";
+import CONSTANTS from "../../../../constants/constants";
 
 type T_overlayToShow = "neither" | "logoutCurrent" | "logoutAll";
 
@@ -30,7 +31,7 @@ export default function Logout(
 
       {/* logout current session */}
 
-      <Fetcher form={ null } method="GET" setState={ setLogoutLocal } state={ logoutLocal.state } url="http://localhost:5000/api/logout" />
+      <Fetcher form={ null } method="GET" setState={ setLogoutLocal } state={ logoutLocal.state } url={ `${CONSTANTS.BASE_URL}/api/logout` } />
 
       { overlayToShow === "logoutCurrent"? 
         <InputOverlay
@@ -50,7 +51,7 @@ export default function Logout(
 
       {/* logout all */}
 
-      <Fetcher form={ null } method="GET" setState={ setLogoutAll } state={ logoutAll.state } url="http://localhost:5000/api/logout_all" />
+      <Fetcher form={ null } method="GET" setState={ setLogoutAll } state={ logoutAll.state } url={ `${CONSTANTS.BASE_URL}/api/logout_all` } />
 
       { overlayToShow === "logoutAll"? 
         <InputOverlay

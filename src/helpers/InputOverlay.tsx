@@ -1,6 +1,7 @@
 import type { JSX } from "react/jsx-runtime";
 import CloseIcon from "../icons/Close";
 import SubmitButton from "../ui_components/SubmitButton";
+import ErrorText from "../ui_components/ErrorText";
 
 export default function InputOverlay(
   { child, close, title, fetching, startFetching, formRef, errMsg, disableSubmit, submitText }:
@@ -25,7 +26,7 @@ export default function InputOverlay(
             </div>
           </form>
 
-          { errMsg === null? <></> : <div className="text-red-500 pt-4 text-center">{ errMsg }</div>}
+          { errMsg === null? <></> : <ErrorText text={ errMsg } /> }
 
         </div>
       </div>

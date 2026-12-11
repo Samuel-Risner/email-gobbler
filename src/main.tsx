@@ -1,8 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
+
 import App from "./App.tsx";
 import CookieManager from "./helpers/CookieManager.ts";
+
+import "./index.css";
 
 const cookieManager = new CookieManager();
 
