@@ -4,6 +4,10 @@ import type { T_FetchArg } from "../Fetcher/types";
 import type CookieManager from "../helpers/CookieManager";
 import CONSTANTS from "../constants/constants";
 import type { T_LoginResponse } from "../types_api/general/login";
+import Input from "../ui_components/Input";
+import Password from "../ui_components/Password";
+import SubmitButton from "../ui_components/SubmitButton";
+import ErrorText from "../ui_components/ErrorText";
 
 export default function Login(
   { cookieManager, loginFinished }:
@@ -19,25 +23,47 @@ export default function Login(
   }
 
   return (
-    <div>
-      <form ref={ formRef }>
-        
-        <label htmlFor="username">Username</label>
-        <input readOnly={ fetchData.state === "Fetching..." } name="username" id="username" type="text" />
+    <div className="flex w-screen h-screen justify-center">
+      <div className="flex h-3/5">
+        <form ref={ formRef } className="flex flex-col items-center justify-center gap-2">
+          
+          <label htmlFor="username">Username</label>
+          <Input
+            readOnly={ fetchData.state === "Fetching..." }
+            name="username"
+            id="username"
+          />
 
-        <label htmlFor="password">Password</label>
-        <input readOnly={ fetchData.state === "Fetching..." } name="password" id="password" type="password" />
+          <label htmlFor="password">Password</label>
+          <Password
+            readOnly={ fetchData.state === "Fetching..." }
+            name="password"
+            id="password"
+          />
 
-        <Fetcher method="POST" setState={ setFetchData } state={ fetchData.state } url={ `${CONSTANTS.BASE_URL}/api/login` } form={ formRef.current } />
+          <Fetcher method="POST" setState={ setFetchData } state={ fetchData.state } url={ `${CONSTANTS.BASE_URL}/api/login` } form={ formRef.current } />
 
-        { fetchData.state === "Fetching..."? <>...</> :
-          <button
-            type="submit"
+          { fetchData.state === "Fetched successfully!" && !fetchData.data.success? <ErrorText text={ fetchData.data.errMsg } /> : <></> }
+
+          <SubmitButton
+            fetching={ fetchData.state === "Fetching..." }
+            text="Login"
             onClick={ (e) => { e.preventDefault(); setFetchData({ state: "Fetching...", data: null }); } }
-          >SUBMIT</button>
-        }
+          />
 
-      </form>
+        </form>
+
+        <div className="flex flex-col gap-4">
+          { cookieManager.getAvailableUsers().map((value, index) =>
+            <button className="bg-gray-400 rounded-lg" key={ index } onClick={ () => {
+              cookieManager.applyCookie(value[0], value[1]);
+              loginFinished();
+            } }>
+              <div>{ value[0] }</div>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

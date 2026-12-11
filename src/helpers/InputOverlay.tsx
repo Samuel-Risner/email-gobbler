@@ -4,7 +4,7 @@ import SubmitButton from "../ui_components/SubmitButton";
 
 export default function InputOverlay(
   { child, close, title, fetching, startFetching, formRef, errMsg, disableSubmit, submitText }:
-  { child: JSX.Element, close: () => void, title: string, fetching: boolean, startFetching: () => void, formRef: React.RefObject<HTMLFormElement | null>, errMsg: string | null, disableSubmit: boolean, submitText: string }
+  { child: JSX.Element, close: () => void, title: string, fetching: boolean, startFetching: () => void, formRef: React.RefObject<HTMLFormElement | null> | null, errMsg: string | null, disableSubmit: boolean, submitText: string }
 ) {
   return (
     <div>

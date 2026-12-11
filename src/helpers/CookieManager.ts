@@ -66,4 +66,13 @@ export default class CookieManager {
         return username;
     }
 
+    public getAvailableUsers(): [string, string][] {
+        return this.cookies;
+    }
+
+    public applyCookie(username: string, authToken: string) {
+        localStorage.setItem(CONSTANTS.COOKIES.AUTH_USERNAME_COOKIE_NAME, username);
+        localStorage.setItem(CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME, authToken);
+    }
+
 }

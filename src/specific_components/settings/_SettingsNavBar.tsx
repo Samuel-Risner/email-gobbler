@@ -1,13 +1,16 @@
 import UserManagement from "./admin_settings/user_management";
+import Logout from "./general_settings/logout";
 import type { T_SettingsPage } from "./types";
 
 export default function SettingsNavBar(
-  { settingsPage, setSettingsPage, curUser }:
-  { settingsPage: [T_SettingsPage, React.JSX.Element], setSettingsPage: (page: [T_SettingsPage, React.JSX.Element]) => void, curUser: string }
+  { settingsPage, setSettingsPage, curUser, logout }:
+  { settingsPage: [T_SettingsPage, React.JSX.Element], setSettingsPage: (page: [T_SettingsPage, React.JSX.Element]) => void, curUser: string, logout: () => void }
 ) {
   return (
     <div className="flex flex-col bg-gray-400">
       <button onClick={ () => setSettingsPage(["General", <div>TODO</div>]) } disabled={ settingsPage[0] === "General" }>General</button>
+
+      <button onClick={ () => setSettingsPage(["Logout", <Logout logout={ logout } />]) } disabled={ settingsPage[0] === "Logout" }>Logout</button>
 
       <div className="font-bold">Admin Settings</div>
       

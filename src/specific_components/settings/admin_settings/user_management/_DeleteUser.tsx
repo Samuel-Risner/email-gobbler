@@ -22,7 +22,7 @@ export default function DeleteUser(
         close={ close }
         fetching={ fetchData.state === "Fetching..."}
         startFetching={ () => setFetchData({ state: "Fetching...", data: null }) }
-        title={ `Logout <${username}> from all sessions` }
+        title={ `Delete user <${username}>` }
         formRef={ formRef }
         errMsg={ fetchData.data === null? null : fetchData.data.errMsg }
         disableSubmit={ false }
