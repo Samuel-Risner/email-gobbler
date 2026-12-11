@@ -159,7 +159,7 @@ class UserHandler:
         user = self.find_user(data["username"])
         if user is None: return { "success": False, "errMsg": "User does not exist" }
     
-        l_res = auth_handler.logout_all(user)
+        l_res = auth_handler.logout_all_admin(user)
 
         if l_res:
             return { "success": True, "errMsg": None }

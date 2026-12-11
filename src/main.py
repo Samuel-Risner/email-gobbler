@@ -10,6 +10,7 @@ from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
 from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
+from types_api.general.logout import T_API_Logout_Res
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
@@ -58,13 +59,13 @@ def api_login():
     res.set_cookie(AUTH_USERNAME_COOKIE_NAME, username_utf8, secure=False)
     return res
 
-@app.route("/api/logout", methods=["POST"])
+@app.route("/api/logout", methods=["GET"])
 def api_logout():
-    return "TODO"
-
-@app.route("/api/logout_all", methods=["POST"])
+    return jsonify(auth_handler.api_logout_self(request.cookies))
+    
+@app.route("/api/logout_all", methods=["GET"])
 def api_logout_all():
-    return "TODO"
+    return jsonify(auth_handler.api_logout_all_self(request.cookies))
 
 #
 # admin api

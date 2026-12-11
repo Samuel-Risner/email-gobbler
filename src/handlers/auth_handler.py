@@ -8,6 +8,8 @@ from handlers.auth_token import AuthToken
 from handlers.user import User
 
 from handlers.user_handler import UserHandler
+from types_api.general.logout import T_API_Logout_Res
+from types_api.general.logout_all import T_API_LogoutAll_Res
 
 class T_user_data(TypedDict):
     user: User
@@ -87,7 +89,7 @@ class AuthHandler:
 
         user.save_auth_tokens([])
 
-    def logout_all(self, user: User) -> bool:
+    def logout_all_admin(self, user: User) -> bool:
         if user.name_utf8 not in self.user_map: return False
 
         self.user_map[user.name_utf8]["tokens"] = []
@@ -109,3 +111,43 @@ class AuthHandler:
         u = self.user_map.get(user.name_utf8)
         if u is None: return -1
         return len(u["tokens"])
+
+    def api_logout_self(self, flask_cookie_dict: dict[str, str]) -> T_API_Logout_Res:
+        token = flask_cookie_dict.get(AUTH_TOKEN_COOKIE_NAME)
+        username = flask_cookie_dict.get(AUTH_USERNAME_COOKIE_NAME)
+
+        if token is None or username is None:
+            return { "success": False, "errMsg": "Missing cookie(s)" }
+
+        user_data = self.user_map.get(username)
+        if user_data is None:
+            return { "success": False, "errMsg": "Authentication error" }
+
+        for t in user_data["tokens"]:
+            if t.token == token:
+                # remove token
+                user_data["tokens"].remove(t)
+                user_data["user"].save_auth_tokens(user_data["tokens"])
+                return { "success": True, "errMsg": None }
+        
+        # token could not be found
+        return { "success": False, "errMsg": "Invalid token" }
+
+    def api_logout_all_self(self, flask_cookie_dict: dict[str, str]) -> T_API_LogoutAll_Res:
+        token = flask_cookie_dict.get(AUTH_TOKEN_COOKIE_NAME)
+        username = flask_cookie_dict.get(AUTH_USERNAME_COOKIE_NAME)
+
+        if token is None or username is None:
+            return { "success": False, "errMsg": "Missing cookie(s)" }
+
+        user_data = self.user_map.get(username)
+        if user_data is None:
+            return { "success": False, "errMsg": "Authentication error" }
+
+        for t in user_data["tokens"]:
+            if t.token == token:
+                user_data["tokens"] = []
+                user_data["user"].save_auth_tokens([])
+                return { "success": True, "errMsg": None }
+
+        return { "success": False, "errMsg": "Invalid token" }
