@@ -40,6 +40,60 @@ Server
 
 
 
+### `api/logout`
+
+
+
+Client:
+
+> Method: `GET` <br>
+
+Server
+
+> Type: `JSON` and `Cookie`
+>
+> JSON:
+> ```ts
+> {
+>   "success": true,
+>   "errMsg": null
+> } | {
+>   "success": false,
+>   "errMsg": string
+> }
+> ```
+>
+> Remove cookies: `__auth_token` and `__auth_user`
+
+
+
+### `api_logout_all`
+
+
+
+Client:
+
+> Method: `GET` <br>
+
+Server
+
+> Type: `JSON` and `Cookie`
+>
+> JSON:
+> ```ts
+> {
+>   "success": true,
+>   "errMsg": null
+> } | {
+>   "success": false,
+>   "errMsg": string
+> }
+> ```
+>
+> Remove cookies: `__auth_token` and `__auth_user`
+
+
+
 ## Admin
 
 
