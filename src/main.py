@@ -60,11 +60,23 @@ def api_login():
 
 @app.route("/api/logout", methods=["GET"])
 def api_logout():
-    return jsonify(auth_handler.api_logout_self(request.cookies))
+    res_py = auth_handler.api_logout_self(request.cookies)
+    res_flask = jsonify(res_py)
+
+    res_flask.delete_cookie(AUTH_TOKEN_COOKIE_NAME)
+    res_flask.delete_cookie(AUTH_USERNAME_COOKIE_NAME)
+    
+    return res_flask
     
 @app.route("/api/logout_all", methods=["GET"])
 def api_logout_all():
-    return jsonify(auth_handler.api_logout_all_self(request.cookies))
+    res_py = auth_handler.api_logout_all_self(request.cookies)
+    res_flask = jsonify(res_py)
+
+    res_flask.delete_cookie(AUTH_TOKEN_COOKIE_NAME)
+    res_flask.delete_cookie(AUTH_USERNAME_COOKIE_NAME)
+    
+    return res_flask
 
 #
 # admin api
