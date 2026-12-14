@@ -80,7 +80,7 @@ class UserHandler:
 
         if self.__user_exists(data["username"]): return { "success": False, "errMsg": "User already exists" }
 
-        user = self.__create_user(data["username"], data["username"], is_admin)
+        user = self.__create_user(data["username"], data["password"], is_admin)
         auth_handler.add_user(user)
 
         return { "success": True, "errMsg": None }
