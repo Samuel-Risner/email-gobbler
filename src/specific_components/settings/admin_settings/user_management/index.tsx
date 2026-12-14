@@ -20,6 +20,7 @@ export default function UserManagement(
 ) {
   const [getUsersData, setGetUsersData] = useState<T_FetchArg<T_API_Admin_GetUsers_Res>>({ state: "Fetching...", data: null});
   const [curOverlayToShow, setCurOverlayToShow] = useState<T_overlayToShow>("none");
+  const [showOverlayFor, setShowOverlayFor] = useState<string | null>(null);
 
   if (getUsersData.state !== "Fetched successfully!") return (
     <div>
@@ -42,7 +43,7 @@ export default function UserManagement(
       <button onClick={ () => setCurOverlayToShow("add") }>Add User</button>
     </div>
 
-    <div className="grid grid-cols-6 text-center">
+    <div className="grid grid-cols-9 text-center">
       <div className="font-bold border-b-2">Username</div>
       <div className="font-bold border-b-2">Admin</div>
       <div className="font-bold border-b-2">Edit</div>
@@ -53,7 +54,7 @@ export default function UserManagement(
       { getUsersData.data.users.map((data, index) => <>
         {/* edit user overlay */}
 
-        { curOverlayToShow === "edit"?
+        { curOverlayToShow === "edit" && showOverlayFor === data.name?
           <EditUser
           key={`${index}-overlayEdit`}
             admin={ data.admin }
@@ -62,43 +63,43 @@ export default function UserManagement(
             mayModifyAdmin={ curUser === data.name }
             onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
           />
-        : <></> }
+        : <div></div> }
 
         {/* logout user overlay */}
 
-        { curOverlayToShow === "logout"?
+        { curOverlayToShow === "logout" && showOverlayFor === data.name?
           <LogoutAll
             key={`${index}-overlayLogout`}
             close={ () => setCurOverlayToShow("none") }
             onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
             username={ data.name }
           />
-        : <></> }
+        : <div></div> }
 
         {/* delete user overlay */}
 
-        { curOverlayToShow === "delete"?
+        { curOverlayToShow === "delete" && showOverlayFor === data.name?
           <DeleteUser
             key={`${index}-overlayDelete`}
             close={ () => setCurOverlayToShow("none") }
             onSuccess={ () => { setCurOverlayToShow("none"); setGetUsersData({ "state": "Fetching...", "data": null}); } }
             username={ data.name }
           />
-        : <></> }
+        : <div></div> }
 
           <div key={`${index}-username`}>{ curUser === data.name? `[${data.name}]` : data.name }</div>
           <div key={`${index}-admin`}>{ data.admin? "Admin" : "" }</div>
 
-          <button key={`${index}-edit`} className="m-auto" onClick={ () => setCurOverlayToShow("edit") }><EditIcon /></button>
+          <button key={`${index}-edit`} className="m-auto" onClick={ () => { setCurOverlayToShow("edit"); setShowOverlayFor(data.name); } }><EditIcon /></button>
 
           <div key={`${index}-sessionCount`}>{ data.sessionsCount }</div>
 
           { data.sessionsCount === 0 || curUser === data.name? <div key={`${index}-logout`}></div> :
-            <button key={`${index}-logout`} className="m-auto" onClick={ () => setCurOverlayToShow("logout") }><LogoutIcon /></button>
+            <button key={`${index}-logout`} className="m-auto" onClick={ () => { setCurOverlayToShow("logout"); setShowOverlayFor(data.name); } }><LogoutIcon /></button>
           }
 
           { curUser === data.name? <div key={`${index}-no-delete`}></div> :
-            <button key={`${index}-delete`} className="m-auto" onClick={ () => setCurOverlayToShow("delete") }><DeleteIcon /></button>
+            <button key={`${index}-delete`} className="m-auto" onClick={ () => { setCurOverlayToShow("delete"); setShowOverlayFor(data.name); } }><DeleteIcon /></button>
           }
         </>
       ) }
