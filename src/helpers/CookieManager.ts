@@ -73,8 +73,8 @@ export default class CookieManager {
     }
 
     public applyCookie(username: string, authToken: string) {
-        localStorage.setItem(CONSTANTS.COOKIES.AUTH_USERNAME_COOKIE_NAME, username);
-        localStorage.setItem(CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME, authToken);
+        document.cookie = `${CONSTANTS.COOKIES.AUTH_USERNAME_COOKIE_NAME}=${username}; path=/;`;
+        document.cookie = `${CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME}=${authToken}; path=/;`;
     }
 
 }
