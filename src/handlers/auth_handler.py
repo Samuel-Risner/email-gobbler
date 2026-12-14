@@ -40,7 +40,7 @@ class AuthHandler:
         if user is None:
             return None
 
-        if not bcrypt.checkpw(pswd.encode(), user.pswd_hash.encode()):
+        if not bcrypt.checkpw(pswd.encode("utf-8"), user.pswd_hash.encode()):
             return None
 
         auth_token = self.__create_auth_token()
