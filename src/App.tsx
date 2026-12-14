@@ -22,7 +22,11 @@ export default function App(
         goToSettings={ () => setAppState("Settings") }
       />
 
-      { appState === "Settings"? <Settings curUser={ curUser } logout={ () => setCurUser(null) }/> : <></> }
+      { appState === "Settings"? <Settings
+        curUser={ curUser }
+        logout={ () => setCurUser(null) }
+        goToSwitch={ () => setCurUser(null) }
+      /> : <></> }
     </>
   )
 }

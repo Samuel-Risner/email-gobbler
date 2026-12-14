@@ -1,1 +1,1 @@
-export type T_SettingsPage = "General" | "Admin_UserManagement" | "Logout";
+export type T_SettingsPage = "General" | "Admin_UserManagement" | "Logout" | "SwitchUser" ;

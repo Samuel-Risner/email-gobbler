@@ -53,6 +53,8 @@ export default class CookieManager {
         }
 
         this.cookies.push([username, authToken]);
+
+        this.saveCookiesToLS();
     }
 
     public getCurUser(): string | null {

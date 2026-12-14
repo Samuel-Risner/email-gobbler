@@ -3,8 +3,8 @@ import type { T_SettingsPage } from "./types";
 import SettingsNavBar from "./_SettingsNavBar";
 
 export default function Settings(
-  { curUser, logout }:
-  { curUser: string, logout: () => void }
+  { curUser, logout, goToSwitch }:
+  { curUser: string, logout: () => void, goToSwitch: () => void }
 ) {
   const [settingsPage, setSettingsPage] = useState<[T_SettingsPage, React.JSX.Element]>(["General", <div>TODO</div>]);
 
@@ -15,6 +15,7 @@ export default function Settings(
         setSettingsPage={ setSettingsPage }
         curUser={ curUser }
         logout={ logout }
+        goToSwitch={ goToSwitch }
       />
 
       { settingsPage[1] }
