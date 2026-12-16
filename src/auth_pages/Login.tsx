@@ -8,6 +8,8 @@ import Input from "../ui_components/Input";
 import Password from "../ui_components/Password";
 import SubmitButton from "../ui_components/SubmitButton";
 import ErrorText from "../ui_components/ErrorText";
+import LogoutIcon from "../icons/Logout";
+import DisplayUser from "./_DisplayUser";
 
 export default function Login(
   { cookieManager, loginFinished }:
@@ -58,12 +60,21 @@ export default function Login(
 
         <div className="flex flex-col gap-4">
           { cookieManager.getAvailableUsers().map((value, index) =>
-            <button className="bg-gray-400 rounded-lg" key={ index } onClick={ () => {
-              cookieManager.applyCookie(value[0], value[1]);
-              loginFinished();
-            } }>
-              <div>{ value[0] }</div>
-            </button>
+            // <div className="bg-gray-400 rounded-lg flex flex-row px-2" key={ index }>
+            //   <button className="flex grow text-center" onClick={ () => {
+            //     cookieManager.applyCookie(value[0], value[1]);
+            //     loginFinished();
+            //   } }>
+            //     <div>{ value[0] }</div>
+            //   </button>
+            //   <button><LogoutIcon /></button>
+            // </div>
+
+            <DisplayUser
+              key={ index }
+              username={ value[0] }
+              token={ value[1] }
+            />
           )}
         </div>
 
