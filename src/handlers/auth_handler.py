@@ -81,6 +81,17 @@ class AuthHandler:
 
         return self.__is_authenticated(username, token)
 
+    def is_authenticated_token(self, username: str, token: str) -> bool:
+        data = self.user_map.get(username)
+
+        if data is None: return False
+
+        for t in data["tokens"]:
+            if t.token is token:
+                return True
+
+        return False
+
     def add_user(self, user: User) -> None:
         self.user_map[user.name_utf8] = {
             "user": user,

@@ -10,6 +10,7 @@ from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
 from types_api.admin.get_users import T_API_GetUsers_Res
 from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
+from types_api.general.token_valid import T_API_TokenValid_Res
 
 user_handler = UserHandler()
 auth_handler = AuthHandler(user_handler.users)
@@ -77,6 +78,18 @@ def api_logout_all():
     res_flask.delete_cookie(AUTH_USERNAME_COOKIE_NAME)
     
     return res_flask
+
+@app.route("/api/token_valid", methods=["POST"])
+def api_token_valid():
+    username_utf8 = request.form.get("username")
+    token = request.form.get("token")
+
+    if username_utf8 is None or token is None:
+        res: T_API_TokenValid_Res = { "success": False, "errMsg": "Missing password and/or username", "valid": False }
+        return jsonify(res)
+
+    res: T_API_TokenValid_Res = { "success": True, "errMsg": None, "valid": auth_handler.is_authenticated_token(username_utf8, token) }
+    return jsonify(res)
 
 #
 # admin api
