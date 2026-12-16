@@ -87,7 +87,7 @@ class AuthHandler:
         if data is None: return False
 
         for t in data["tokens"]:
-            if t.token is token:
+            if t.token == token:
                 return True
 
         return False
