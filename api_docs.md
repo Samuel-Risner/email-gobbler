@@ -67,6 +67,34 @@ Server
 
 
 
+### `api/logout_fetch`
+
+
+
+Client:
+
+> Method: `POST` <br>
+> Type: `HTML form data`
+>
+> keys: `username` and `token`
+
+Server
+
+> Type: `JSON`
+>
+> JSON:
+> ```ts
+> {
+>   "success": true,
+>   "errMsg": null
+> } | {
+>   "success": false,
+>   "errMsg": string
+> }
+> ```
+
+
+
 ### `api/logout_all`
 
 
@@ -107,7 +135,7 @@ Client:
 
 Server
 
-> Type: `JSON` and `Cookie`
+> Type: `JSON`
 >
 > JSON:
 > ```ts
