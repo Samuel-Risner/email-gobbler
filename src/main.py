@@ -79,7 +79,7 @@ def api_logout_all():
     
     return res_flask
 
-@app.route("/api/logout_fetch", methods=["GET"])
+@app.route("/api/logout_fetch", methods=["POST"])
 def api_logout_fetch():
     return jsonify(auth_handler.api_logout_fetch(request.form))
 
