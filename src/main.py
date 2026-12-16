@@ -79,6 +79,10 @@ def api_logout_all():
     
     return res_flask
 
+@app.route("/api/logout_fetch", methods=["GET"])
+def api_logout_fetch():
+    return jsonify(auth_handler.api_logout_fetch(request.form))
+
 @app.route("/api/token_valid", methods=["POST"])
 def api_token_valid():
     username_utf8 = request.form.get("username")

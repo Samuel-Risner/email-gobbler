@@ -10,6 +10,7 @@ from handlers.user import User
 from handlers.user_handler import UserHandler
 from types_api.general.logout import T_API_Logout_Res
 from types_api.general.logout_all import T_API_LogoutAll_Res
+from types_api.general.logout_fetch import T_API_LogoutFetch_Res
 
 class T_user_data(TypedDict):
     user: User
@@ -162,3 +163,27 @@ class AuthHandler:
                 return { "success": True, "errMsg": None }
 
         return { "success": False, "errMsg": "Invalid token" }
+
+    def api_logout_fetch(self, flask_form: dict[str, str]) -> T_API_LogoutFetch_Res:
+        username = flask_form.get("username")
+        token = flask_form.get("token")
+
+        if username is None:
+            return { "success": False, "errMsg": "Missing username" }
+
+        if token is None:
+            return { "success": False, "errMsg": "Missing token" }
+
+        data = self.user_map.get(username)
+
+        if data is None:
+            return { "success": False, "errMsg": "User does not exist" }
+
+        for t in data["tokens"]:
+            if t.token == token:
+                data["tokens"].remove(t)
+                data["user"].save_auth_tokens(data["tokens"])
+
+                return { "success": True, "errMsg": None }
+
+        return { "success": False, "errMsg": "Token does not exist" }
