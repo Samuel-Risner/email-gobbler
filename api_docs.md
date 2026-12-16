@@ -94,6 +94,36 @@ Server
 
 
 
+### `/api/token_valid`
+
+
+
+Client:
+
+> Method: `POST` <br>
+> Type: `HTML form data`
+>
+> keys: `username` and `token`
+
+Server
+
+> Type: `JSON` and `Cookie`
+>
+> JSON:
+> ```ts
+> {
+>   "success": true,
+>   "errMsg": null,
+>   "valid": boolean
+> } | {
+>   "success": false,
+>   "errMsg": string,
+>   "valid": false
+> }
+> ```
+
+
+
 ## Admin
 
 
