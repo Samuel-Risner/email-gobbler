@@ -67,7 +67,7 @@ Server
 
 
 
-### `api_logout_all`
+### `api/logout_all`
 
 
 
