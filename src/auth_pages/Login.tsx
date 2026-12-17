@@ -8,7 +8,6 @@ import Input from "../ui_components/Input";
 import Password from "../ui_components/Password";
 import SubmitButton from "../ui_components/SubmitButton";
 import ErrorText from "../ui_components/ErrorText";
-import LogoutIcon from "../icons/Logout";
 import DisplayUser from "./_DisplayUser";
 
 export default function Login(
@@ -74,6 +73,7 @@ export default function Login(
               key={ index }
               username={ value[0] }
               token={ value[1] }
+              cookieManager={ cookieManager }
             />
           )}
         </div>

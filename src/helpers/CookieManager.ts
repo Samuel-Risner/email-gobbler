@@ -77,4 +77,23 @@ export default class CookieManager {
         document.cookie = `${CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME}=${authToken}; path=/;`;
     }
 
+    private removeCookies(username: string, authToken: string) {
+        document.cookie = `${CONSTANTS.COOKIES.AUTH_USERNAME_COOKIE_NAME}=${username}; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+        document.cookie = `${CONSTANTS.COOKIES.AUTH_TOKEN_COOKIE_NAME}=${authToken}; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+    }
+
+    public remove_data(username: string, token: string): boolean {
+        for (let i = 0; i < this.cookies.length; i++) {
+            if (this.cookies[i][0] === username && this.cookies[i][1] === token) {
+                this.cookies.splice(i, 1); // remove
+                this.saveCookiesToLS();
+                this.removeCookies(username, token);
+
+                return true
+            }
+        }
+
+        return false;
+    }
+
 }
