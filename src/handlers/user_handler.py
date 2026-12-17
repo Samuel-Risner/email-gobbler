@@ -7,10 +7,10 @@ import bcrypt
 
 from checks.password import CHECK_new_password, CHECK_password
 from checks.username import CHECK_new_username, CHECK_old_username, CHECK_username
-from constants.my_paths import USER_ID_COUNTER_FILE, USERS_FILE
+from constants.my_paths import USER_ID_COUNTER_FILE, USER_IDS_FILE
 from constants.loggerinos import USER_HANDLER_LOGGER
+from handlers.error_handler import ErrorHandler
 from handlers.user import User
-from helpers.b64 import b64_to_str, str_to_base64
 from types_api.admin.create_user import T_API_CreateUser_Res
 from types_api.admin.delete_user import T_API_DeleteUser_Res
 from types_api.admin.edit_user import T_API_EditUser_Res
@@ -20,56 +20,59 @@ from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
 if TYPE_CHECKING:
     from handlers.auth_handler import AuthHandler
 
-class T_user_data(TypedDict):
-    name_b64: str
-    pswd_hash: str
-    id: int
-    admin: bool
 
-type T_user_data_list = list[T_user_data]
+class T_user_id_counter_file(TypedDict):
+    user_id_counter: int
 
-class T_get_users_obj(TypedDict):
-    name: str
-    admin: bool
 
 class UserHandler:
 
-    def __init__(self) -> None:
-        self.users: list[User] = []
-        self.user_id_counter = 0
-
-        self.__load_user_data()
-        self.__load_user_id_counter()
+    def __init__(self, error_handler: ErrorHandler) -> None:
+        self.users: list[User] = self.__init_users(error_handler)
+        self.user_id_counter = self.__load_user_id_counter()
 
         if len(self.users) == 0:
-            self.add_user("admin", "pswd", True)
+            self.users.append(self.__create_user("admin", "pswd", True, error_handler))
 
-    def find_user(self, name_utf8: str) -> User | None:
+    def find_user(self, username_utf8: str) -> User | None:
+        """Checks if an user with the passed name exists and returns it if it does.
+        Otherwise `None` is returned."""
+
         for user in self.users:
-            if user.name_utf8 == name_utf8:
+            if user.username_utf8 == username_utf8:
                 return user
 
         return None
 
-    def __user_exists(self, name_utf8: str) -> bool:
-        return self.find_user(name_utf8) is not None
+    def __create_user(self, username_utf8: str, password_plaintext: str, admin: bool, error_handler: ErrorHandler) -> User:
+        """Creates a new user and returns it."""
 
-    def __create_user(self, name_utf8: str, pswd: str, admin: bool) -> User:
-        hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
+        USER_HANDLER_LOGGER.debug("Creating a new user...")
+
+        hash = bcrypt.hashpw(password_plaintext.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
         user = User(
-            name_utf8,
-            hash.decode("utf-8"),
             self.__increment_and_save_user_id_counter(),
-            admin,
+            {
+                "username_utf8": username_utf8,
+                "password_hashed": hash,
+                "admin": admin
+            },
+            error_handler
         )
 
         self.users.append(user)
-        self.__save_user_data()
+        self.__save_user_ids()
+
+        USER_HANDLER_LOGGER.debug("Finished creating a new user!")
 
         return user
 
-    def API_create_user(self, is_admin: bool, request_form: dict[str, str], auth_handler: AuthHandler) -> T_API_CreateUser_Res:
+    #
+    # api
+    #
+
+    def API_create_user(self, is_admin: bool, request_form: dict[str, str], auth_handler: AuthHandler, error_handler: ErrorHandler) -> T_API_CreateUser_Res:
         data = { "username": "", "password": "" }
 
         username_res = CHECK_username.check_flask_args(request_form, data)
@@ -78,9 +81,9 @@ class UserHandler:
         if username_res is not None: return { "success": False, "errMsg": username_res["error"] or "Error parsing username"}
         if password_res is not None: return { "success": False, "errMsg": password_res["error"] or "Error parsing password"}
 
-        if self.__user_exists(data["username"]): return { "success": False, "errMsg": "User already exists" }
+        if self.find_user(data["username"]) is not None: return { "success": False, "errMsg": "User already exists" }
 
-        user = self.__create_user(data["username"], data["password"], is_admin)
+        user = self.__create_user(data["username"], data["password"], is_admin, error_handler)
         auth_handler.add_user(user)
 
         return { "success": True, "errMsg": None }
@@ -90,7 +93,7 @@ class UserHandler:
     
             for user in self.users:
                 res["users"].append({
-                    "name": user.name_utf8,
+                    "name": user.username_utf8,
                     "admin": user.admin,
                     "sessionsCount": auth_handler.get_sessions_count(user)
                 })
@@ -131,15 +134,15 @@ class UserHandler:
         if target_user is None: return { "success": False, "errMsg": "User does not exist" }
 
         # prevent admin change if user wants to remove their own privileges
-        if data["oldUsername"] == src_admin.name_utf8:
+        if data["oldUsername"] == src_admin.username_utf8:
             make_admin = True
 
         # check if new username already exists (if required)
         if data["newUsername"] is not None:
-            if self.__user_exists(data["newUsername"]): return { "success": False, "errMsg": "Username already exists" }
+            if self.find_user(data["newUsername"]) is not None: return { "success": False, "errMsg": "Username already exists" }
 
         target_user.edit(data["newUsername"], data["newPassword"], make_admin)
-        self.__save_user_data()
+        self.__save_user_ids()
         auth_handler.logout_and_add(
             data["oldUsername"],
             target_user,
@@ -176,112 +179,107 @@ class UserHandler:
         user = self.find_user(data["username"])
         if user is None: return { "success": False, "errMsg": "User does not exist" }
 
-        if src_admin.name_utf8 == user.name_utf8: return { "success": False, "errMsg": "Users may not delete themselves" }
+        if src_admin.username_utf8 == user.username_utf8: return { "success": False, "errMsg": "Users may not delete themselves" }
 
         auth_handler.delete_user(user)
         self.users.remove(user)
-        self.__save_user_data()
+        self.__save_user_ids()
         user.delete_files()
 
         return { "success": True, "errMsg": None }
 
-    # TODO: remove
-    def add_user(self, name_utf8: str, pswd: str, admin: bool) -> bool:
-        USER_HANDLER_LOGGER.debug("Creating new user...")
+    def __load_user_ids(self) -> list[int]:
+        """Loads the user ids from their file.
+        If the file does not exist it is initialized with an empty list and the same is then also returned."""
 
-        if self.__user_exists(name_utf8):
-            USER_HANDLER_LOGGER.debug("Could not create user, name already exists")
-            return False
+        USER_HANDLER_LOGGER.debug("Loading user ids...")
 
-        hash = bcrypt.hashpw(pswd.encode("utf-8"), bcrypt.gensalt())
+        if not Path(USER_IDS_FILE).exists():
+            USER_HANDLER_LOGGER.debug("User ids file does not exist yet, creating it...")
 
-        self.users.append(User(
-            name_utf8,
-            hash.decode("utf-8"),
-            self.__increment_and_save_user_id_counter(),
-            admin,
-        ))
+            with open(USER_IDS_FILE, "w") as d:
+                json.dump([], d)
 
-        self.__save_user_data()
+            USER_HANDLER_LOGGER.debug("Created user ids file! (Finished loading user ids)")
 
-        USER_HANDLER_LOGGER.debug("Successfully created new user!")
+            return []
 
-        return True
+        with open(USER_IDS_FILE, "r") as d:
+            data: list[int] = json.load(d)
 
-    
+        USER_HANDLER_LOGGER.debug("Finished loading user ids from file!")
 
-    def __load_user_data(self) -> None:
-        USER_HANDLER_LOGGER.debug("Loading user data from file...")
+        return data
 
-        if not Path(USERS_FILE).exists():
-            USER_HANDLER_LOGGER.debug("Users file does not exist yet, creating it...")
+    def __save_user_ids(self) -> None:
+        """Saves the user ids to their file."""
 
-            with open(USERS_FILE, "w") as d:
-                d.write(json.dumps(self.users))
+        USER_HANDLER_LOGGER.debug("Saving user ids...")
 
-            USER_HANDLER_LOGGER.debug("Created users file! (Finished loading user data)")
-
-            return
-
-        with open(USERS_FILE, "r") as d:
-            res: T_user_data_list = json.load(d)
-
-        for user in res:
-            self.users.append(User(
-                b64_to_str(user["name_b64"]),
-                user["pswd_hash"],
-                user["id"],
-                user["admin"],
-            ))
-
-        USER_HANDLER_LOGGER.debug("Finished loading user data from file!")
-
-    def __save_user_data(self) -> None:
-        USER_HANDLER_LOGGER.debug("Saving user data to file...")
-
-        res: T_user_data_list = []
+        res: list[int] = []
 
         for user in self.users:
-            res.append({
-                "name_b64": str_to_base64(user.name_utf8),
-                "pswd_hash": user.pswd_hash,
-                "id": user.id,
-                "admin": user.admin,
-            })
+            res.append(user.id)
 
-        with open(USERS_FILE, "w") as d:
+        with open(USER_IDS_FILE, "w") as d:
             json.dump(res, d)
 
-        USER_HANDLER_LOGGER.debug("Finished saving user data to file!")
+        USER_HANDLER_LOGGER.debug("Finished saving user ids!")
 
-    def __load_user_id_counter(self) -> None:
+    def __init_users(self, error_handler: ErrorHandler) -> list[User]:
+        """Initializes the user objects via their ids and returns them (if they were initialized successfully)."""
+
+        ids = self.__load_user_ids()
+        res: list[User] = []
+
+        for id in ids:
+            try:
+                user = User(id, None, error_handler)
+            except FileNotFoundError:
+                continue
+
+            res.append(user)
+
+        return res
+
+    def __load_user_id_counter(self) -> int:
+        """Loads the user id counter from file and returns it.
+        If the file does not exist it is created and initialized with a counter starting at 0, then 0 is returned."""
+
         USER_HANDLER_LOGGER.debug("Loading user id counter...")
 
         if not Path(USER_ID_COUNTER_FILE).exists():
             USER_HANDLER_LOGGER.debug("User id counter file does not exist yet, creating it...")
 
             with open(USER_ID_COUNTER_FILE, "w") as d:
-                d.write(json.dumps(self.user_id_counter))
+                data: T_user_id_counter_file = { "user_id_counter": 0 }
+                json.dump(data, d)
 
             USER_HANDLER_LOGGER.debug("Created user id counter file! (Finished loading user id counter)")
             
-            return
+            return 0
 
         with open(USER_ID_COUNTER_FILE, "r") as d:
-            res: int = json.load(d)
+            data: T_user_id_counter_file = json.load(d)
 
-        self.user_id_counter = res
+        user_id_counter = data["user_id_counter"]
 
         USER_HANDLER_LOGGER.debug("Successfully loaded user id counter!")
 
+        return user_id_counter
+
     def __increment_and_save_user_id_counter(self) -> int:
+        """Increments `self.user_id_counter` and saves it to its file.
+        Then returns the previous value of `self.user_id_counter`."""
+
         USER_HANDLER_LOGGER.debug("Incrementing and saving user id counter...")
 
         id = self.user_id_counter
         self.user_id_counter += 1
 
         with open(USER_ID_COUNTER_FILE, "w") as d:
-            d.write(json.dumps(self.user_id_counter))
+            data: T_user_id_counter_file = { "user_id_counter": self.user_id_counter }
+            json.dump(data, d)
 
         USER_HANDLER_LOGGER.debug("Finished incrementing and saving user id counter!")
 

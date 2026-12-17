@@ -6,15 +6,16 @@ import bcrypt
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME, AUTH_USERNAME_COOKIE_NAME
 from handlers.auth_token import AuthToken
 from handlers.user import User
-
 from handlers.user_handler import UserHandler
 from types_api.general.logout import T_API_Logout_Res
 from types_api.general.logout_all import T_API_LogoutAll_Res
 from types_api.general.logout_fetch import T_API_LogoutFetch_Res
 
+
 class T_user_data(TypedDict):
     user: User
     tokens: list[AuthToken]
+
 
 class AuthHandler:
 
@@ -22,7 +23,7 @@ class AuthHandler:
         self.user_map: dict[str, T_user_data] = dict()
 
         for user in users:
-            self.user_map[user.name_utf8] = {
+            self.user_map[user.username_utf8] = {
                 "user": user,
                 "tokens": user.load_auth_tokens()
             }
@@ -41,7 +42,7 @@ class AuthHandler:
         if user is None:
             return None
 
-        if not bcrypt.checkpw(pswd.encode("utf-8"), user.pswd_hash.encode()):
+        if not bcrypt.checkpw(pswd.encode("utf-8"), user.password_hashed.encode()):
             return None
 
         auth_token = self.__create_auth_token()
@@ -94,7 +95,7 @@ class AuthHandler:
         return False
 
     def add_user(self, user: User) -> None:
-        self.user_map[user.name_utf8] = {
+        self.user_map[user.username_utf8] = {
             "user": user,
             "tokens": []
         }
@@ -102,9 +103,9 @@ class AuthHandler:
         user.save_auth_tokens([])
 
     def logout_all_admin(self, user: User) -> bool:
-        if user.name_utf8 not in self.user_map: return False
+        if user.username_utf8 not in self.user_map: return False
 
-        self.user_map[user.name_utf8]["tokens"] = []
+        self.user_map[user.username_utf8]["tokens"] = []
         user.save_auth_tokens([])
 
         return True
@@ -115,12 +116,12 @@ class AuthHandler:
         self.user_map[new_username] = { "user": new_user, "tokens": [] }
 
     def delete_user(self, user: User) -> None:
-        if user.name_utf8 not in self.user_map: return None
-        del self.user_map[user.name_utf8]
+        if user.username_utf8 not in self.user_map: return None
+        del self.user_map[user.username_utf8]
         user.save_auth_tokens([])
 
     def get_sessions_count(self, user: User) -> int:
-        u = self.user_map.get(user.name_utf8)
+        u = self.user_map.get(user.username_utf8)
         if u is None: return -1
         return len(u["tokens"])
 

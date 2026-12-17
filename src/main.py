@@ -2,6 +2,7 @@ from flask import Flask, Response, render_template, request, redirect, url_for, 
 
 from constants.cookies import AUTH_TOKEN_COOKIE_NAME
 from constants.my_paths import STATIC_DIR, TEMPLATES_DIR
+from handlers.error_handler import ErrorHandler
 from handlers.user_handler import UserHandler
 from handlers.auth_handler import AUTH_USERNAME_COOKIE_NAME, AuthHandler
 from helpers.load_csp import load_csp
@@ -12,7 +13,8 @@ from types_api.admin.get_users import T_API_GetUsers_Res
 from types_api.admin.logout_all import T_API_Admin_LogoutAll_Res
 from types_api.general.token_valid import T_API_TokenValid_Res
 
-user_handler = UserHandler()
+error_handler = ErrorHandler()
+user_handler = UserHandler(error_handler)
 auth_handler = AuthHandler(user_handler.users)
 
 app = Flask(
@@ -109,7 +111,7 @@ def api_admin_create_user():
 
     is_admin = request.form.get("isAdmin") == "on"
 
-    return jsonify(user_handler.API_create_user(is_admin, request.form, auth_handler))
+    return jsonify(user_handler.API_create_user(is_admin, request.form, auth_handler, error_handler))
 
 @app.route("/api/admin/get_users", methods=["GET"])
 def api_admin_get_users():
